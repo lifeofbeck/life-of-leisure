@@ -285,6 +285,13 @@ html.boho .rt-day.now{color:var(--turq)}
 .sk-h{padding-top:16px}
 .sk-note{font-size:13px;color:var(--muted);font-style:italic;padding:14px 0 2px;line-height:1.45}
 .sk-streak{font-size:12px;letter-spacing:.14em;text-transform:uppercase;color:var(--turq,#3E9E96);padding-top:10px}
+.tums{display:flex;justify-content:center;gap:18px;padding:18px 0 8px}
+.tum{width:34px;height:70px;overflow:visible}
+.tum-line{fill:none;stroke:var(--leather,#3F2A1F);stroke-width:1.4;stroke-linejoin:round;stroke-linecap:round}
+.tum-fill{fill:var(--turq,#3E9E96);opacity:.85;transition:y .25s ease,height .25s ease}
+.wbtns{display:flex;justify-content:center;align-items:center;gap:16px;padding:6px 0 4px}
+.wbtns .chip[disabled]{opacity:.35}
+.woz{font-size:13px;letter-spacing:.14em;text-transform:uppercase;color:var(--muted);min-width:64px;text-align:center}
 @media (prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}}
 </style>
 
@@ -389,7 +396,7 @@ function weekStats(mon){
 }
 
 function setDay(d,fn){const x=clone(state.days[d]);x.checks=x.checks||{};fn(x);x.date=d;state.days[d]=x;lsSet('lol.days',state.days);queueSave('days',d,x,pendingDays)}
-const APP_VERSION='2026-11-12-1';
+const APP_VERSION='2026-11-18-1';
 async function checkForUpdate(){
   try{
     const r=await fetch('version.json?t='+Date.now(),{cache:'no-store'});if(!r.ok)return;
@@ -508,6 +515,14 @@ function freshCard(){
 }
 function dayBar(d){const isToday=d===todayIso();
   return '<div class="daybar"><button class="navbtn" data-act="day" data-d="-1" aria-label="previous day">‹</button><div style="text-align:center;flex:1"><div class="greet">'+(isToday?greeting()+', beck':nice(d).toLowerCase())+'</div>'+(isToday?'':'<button class="today-link" data-act="day" data-d="today">back to today</button>')+'</div><button class="navbtn" data-act="day" data-d="1" aria-label="next day"'+(isToday?' disabled':'')+'>›</button></div>';}
+const WATER_GOAL=3,TUMBLER=40;
+function fmtW(n){return (Math.round(n*2)/2).toString()}
+function tumbler(f){const h=Math.round(56*Math.max(0,Math.min(1,f)));return '<svg class="tum" viewBox="0 0 34 70" aria-hidden="true"><defs><clipPath id="tc"><path d="M5 10 L29 10 L26 66 Q26 68 24 68 L10 68 Q8 68 8 66 Z"/></clipPath></defs><rect x="0" y="'+(68-h)+'" width="34" height="'+h+'" class="tum-fill" clip-path="url(#tc)"/><path d="M5 10 L29 10 L26 66 Q26 68 24 68 L10 68 Q8 68 8 66 Z" class="tum-line"/><rect x="7" y="4" width="20" height="6" rx="2" class="tum-line"/><path d="M21 4 L24 -2" class="tum-line"/></svg>'}
+function waterSection(d){const w=+(day(d).water||0),n=Math.max(WATER_GOAL,Math.ceil(w));
+  let h='<section class="sec"><div class="sec-h"><div><div class="sec-t">water</div><div class="caps sec-s">'+TUMBLER+' oz tumblers</div></div><div class="caps">'+fmtW(w)+' / '+WATER_GOAL+'</div></div>';
+  h+='<div class="tums">'+Array.from({length:n},(_,i)=>tumbler(w-i)).join('')+'</div>';
+  h+='<div class="wbtns"><button class="chip" data-act="water" data-d="-0.5" aria-label="remove half a tumbler"'+(w<=0?' disabled':'')+'>− ½</button><span class="woz">'+Math.round(w*TUMBLER)+' oz</span><button class="chip on" data-act="water" data-d="0.5" aria-label="add half a tumbler">+ ½</button></div>';
+  return h+'</section>';}
 function renderToday(){
   const d=state.date,t=todayIso(),x=day(d),isToday=d===t,w=x.workouts||[],ws=weekStats(mondayOf(d));
   let h=dayBar(d);
@@ -516,6 +531,7 @@ function renderToday(){
   h+='<section class="sec"><div class="sec-h"><div><div class="sec-t">spiritual</div><div class="caps sec-s">'+FULLDOW[parse(d).getDay()].toLowerCase()+'</div></div><div class="caps">'+(dayChecks(d).spirit?'1':'0')+' / 1</div></div>'+habitRow('spirit',SPIRIT[parse(d).getDay()],d)+'</section>';
   h+=section('night','habits','night',d);
   h+=skinSection(d);
+  h+=waterSection(d);
   h+='<section class="sec"><div class="sec-h"><div><div class="sec-t">also today</div></div></div>';
   h+='<div class="group"><div class="group-h"><span class="lbl">workouts</span><span class="sub">'+ws.fit+' this week</span></div><div class="chips">'+WORKOUTS.map(o=>chip('workout',o[0],o[1],w.includes(o[0]))).join('')+'</div></div>';
   {const HL=hobbyList();
@@ -612,7 +628,8 @@ function renderWeekHabit(){
   const fcell=(d,fut)=>{const f=day(d).food;return '<span class="dot'+(f?' f-'+f:'')+(fut?' fut':'')+'"></span>'};
   const row=r=>'<div class="rt"><span class="rt-l">'+r.k+'</span><span class="rt-dots">'+s.days.map(d=>r.k==='clean eating'?fcell(d,d>t):cell(r.fn(d),d>t)).join('')+'</span><span class="rt-n">'+r.v+'</span></div>'+(r.det?'<div class="rt-det">'+r.det+'</div>':'');
   R[0].det='';R[1].det='';
-  h+='<section class="sec"><div class="sec-h"><div><div class="sec-t">showing up</div><div class="caps sec-s">days you did each one</div></div></div>'+hdr+R.slice(0,4).map(row).join('')+'</section>';
+  const wsum=s.days.reduce((a,d)=>a+(+day(d).water||0),0),wrow={k:'water',v:fmtW(wsum),fn:d=>Math.min(1,(+day(d).water||0)/WATER_GOAL)};
+  h+='<section class="sec"><div class="sec-h"><div><div class="sec-t">showing up</div><div class="caps sec-s">days you did each one</div></div></div>'+hdr+R.slice(0,4).map(row).join('')+row(wrow)+'</section>';
   {const skr=[['am skincare','skinam'],['pm skincare','skinpm']].map(([k,key])=>({k,fn:d=>dayChecks(d)[key]?1:0,v:s.days.filter(d=>dayChecks(d)[key]).length}));
   h+='<section class="sec"><div class="sec-h"><div><div class="sec-t">skincare</div><div class="caps sec-s">days you did it</div></div></div>'+hdr+skr.map(row).join('')+'</section>';}
   h+='<section class="sec"><div class="sec-h"><div><div class="sec-t">routines</div><div class="caps sec-s">% of habits checked</div></div></div>'+hdr+R.slice(4).map(row).join('')+'</section>';
@@ -757,6 +774,7 @@ document.addEventListener('click',e=>{
   const b=e.target.closest('[data-act]');if(!b||b.disabled)return;
   const a=b.dataset.act,d=state.date;
   if(a==='habit'){const k=b.dataset.k;setDay(d,x=>{x.checks[k]=!x.checks[k];if(!x.checks[k])delete x.checks[k];else state.popKey=k;if(k==='skinam'||k==='skinpm'){const p=k==='skinam'?'am':'pm';x.skin=Object.assign({},x.skin||{});x.skin[p]=x.checks[k]?skSteps(p,d).map(q=>q.id):[]}})}
+  else if(a==='water'){const dd=+b.dataset.d;setDay(d,x=>{const v=Math.max(0,Math.round(((+x.water||0)+dd)*2)/2);if(v)x.water=v;else delete x.water})}
   else if(a==='skstep'){const p=b.dataset.p,k=b.dataset.k;setDay(d,x=>{x.skin=Object.assign({},x.skin||{});const arr=(x.skin[p]||[]).slice(),i=arr.indexOf(k);if(i>=0)arr.splice(i,1);else arr.push(k);x.skin[p]=arr;skSync(x,p,d)})}
   else if(a==='sklist'){state.skList=b.dataset.k;state.skRen=null}
   else if(a==='skren'){state.skRen=b.dataset.k;render();setTimeout(()=>{const i=document.getElementById('skren-in');if(i){i.focus();i.setSelectionRange(i.value.length,i.value.length)}},0);return}
