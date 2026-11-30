@@ -338,6 +338,12 @@ nav.tabs{background:#EEF1F4!important}
 .wa-gl .bar{margin:8px 0 6px}
 .wa-star{color:#8A6A52;font-size:.8em;margin:0 3px}
 .wk-more{width:100%;padding:12px 0;font-size:15px;font-style:italic;color:var(--muted);text-align:center;border-bottom:1px solid var(--line)}
+.hab-pick{display:flex;align-items:center;gap:10px;margin:14px 0 6px;padding:10px 14px;border:1px solid var(--line);border-radius:999px;position:relative;background:#fff}
+.hab-pick select{flex:1;appearance:none;-webkit-appearance:none;border:0;background:transparent;font:inherit;font-size:16px;color:var(--ink);padding-right:18px}
+.hab-caret{position:absolute;right:16px;color:var(--muted);pointer-events:none}
+.cday.hab-hit .n{background:#2B3445;color:#fff}
+.cday.hab-miss:not(.future) .n{color:var(--muted)}
+.hab-sum{display:flex;justify-content:space-between;align-items:baseline;padding:12px 2px 0;border-top:1px solid var(--line);margin-top:8px}
 </style>
 </head>
 <body>
@@ -440,7 +446,7 @@ function weekStats(mon){
 }
 
 function setDay(d,fn){const x=clone(state.days[d]);x.checks=x.checks||{};fn(x);x.date=d;state.days[d]=x;lsSet('lol.days',state.days);queueSave('days',d,x,pendingDays)}
-const APP_VERSION='2026-11-30-11';
+const APP_VERSION='2026-11-30-12';
 async function checkForUpdate(){
   try{
     const r=await fetch('version.json?t='+Date.now(),{cache:'no-store'});if(!r.ok)return;
@@ -680,13 +686,46 @@ function renderWeekHabit(){
   return h;
 }
 function renderWeek(){return renderWeekHabit()}
+function habOptions(){
+  const g=[];
+  g.push(['pillars',[['p:spirit','spiritual'],['p:walk','body · 10k steps'],['p:joy','joy'],['p:mind','mind']]]);
+  g.push(['morning',list('morning').map(h=>['m:'+h[0],h[1].toLowerCase()])]);
+  g.push(['night',list('night').map(h=>['m:'+h[0],h[1].toLowerCase()])]);
+  g.push(['skincare',[['m:skinam','am skincare'],['m:skinpm','pm skincare']]]);
+  g.push(['workouts',WORKOUTS.map(w=>['w:'+w[0],w[1].toLowerCase()])]);
+  g.push(['hobbies',hobbyList().map(h=>['h:'+h[0],h[1].toLowerCase()])]);
+  g.push(['other',[['o:water','water goal'],['o:hair','hair wash'],['o:purple','purple shampoo']]]);
+  return g.filter(x=>x[1].length);
+}
+function habDone(key,d){
+  const x=day(d),t=key.slice(0,1),k=key.slice(2);
+  if(t==='p'){const a=x.arc||{},hb=hobbiesOf(x);return !!(a[k]||(k==='spirit'&&dayChecks(d).spirit)||(k==='joy'&&hb.length)||(k==='mind'&&hb.includes('journaling')))}
+  if(t==='m')return !!dayChecks(d)[k];
+  if(t==='w')return (x.workouts||[]).includes(k);
+  if(t==='h')return hobbiesOf(x).includes(k);
+  if(k==='water')return (+x.water||0)>=WATER_GOAL;
+  if(k==='hair')return !!(x.hair||{}).wash;
+  if(k==='purple')return !!(x.hair||{}).purple;
+  return false;
+}
+function habLabel(key){for(const g of habOptions())for(const o of g[1])if(o[0]===key)return o[1];return ''}
+function habPicker(hk){
+  return '<label class="hab-pick"><span class="caps">show</span><select id="hab-pick" aria-label="show one habit on the calendar"><option value="">everything</option>'+habOptions().map(g=>'<optgroup label="'+g[0]+'">'+g[1].map(o=>'<option value="'+o[0]+'"'+(o[0]===hk?' selected':'')+'>'+esc(o[1])+'</option>').join('')+'</optgroup>').join('')+'</select><span class="hab-caret">▾</span></label>';
+}
+function habSummary(hk,y,m){
+  if(!hk)return '';
+  const t=todayIso(),dim=new Date(y,m,0).getDate();let n=0,run=0,best=0,past=0;
+  for(let i=1;i<=dim;i++){const d=y+'-'+pad(m)+'-'+pad(i);if(d>t)break;past++;if(habDone(hk,d)){n++;run++;best=Math.max(best,run)}else run=0}
+  return '<div class="hab-sum"><span class="lbl">'+esc(habLabel(hk))+'</span><span class="sub">'+n+' of '+past+' days · longest streak '+best+'</span></div>';
+}
 function renderHistory(){
   const[y,m]=state.month.split('-').map(Number),first=new Date(y,m-1,1),t=todayIso(),lead=first.getDay(),dim=new Date(y,m,0).getDate();
   let cells=['S','M','T','W','T','F','S'].map(x=>'<div class="dow">'+x+'</div>').join('');
   for(let i=0;i<lead;i++)cells+='<div></div>';
-  for(let i=1;i<=dim;i++){const d=y+'-'+pad(m)+'-'+pad(i),fut=d>t,n=dayCount(d);
-    cells+='<button class="cday'+(fut?' future':'')+(d===t?' today':'')+(posted(d)?' posted':(!fut&&n>0?' some':''))+'" data-act="open" data-date="'+d+'"'+(fut?' disabled':'')+' aria-label="'+nice(d)+', '+n+' of '+dailyTotal()+'"><span class="n">'+i+'</span><span class="hm">'+((day(d).hair||{}).wash?'<i class="hw'+((day(d).hair||{}).purple?' hp':'')+'"></i>':'')+'</span></button>'}
-  let h='<section class="sec"><div class="sec-h" style="align-items:center"><button class="navbtn" data-act="month" data-d="-1" aria-label="previous month">‹</button><div style="text-align:center"><div class="sec-t">'+MONTHS[m-1].toLowerCase()+'</div><div class="caps sec-s">'+y+'</div></div><button class="navbtn" data-act="month" data-d="1" aria-label="next month"'+(state.month>=t.slice(0,7)?' disabled':'')+'>›</button></div><div class="cal">'+cells+'</div>'+(Object.keys(state.days).some(k=>k.slice(0,7)===state.month&&state.days[k].hair&&state.days[k].hair.wash)?'<div class="hkey"><span><i></i>wash day</span><span><i class="hp"></i>purple shampoo</span></div>':'')+'</section>';
+  const hk=state.habPick&&habLabel(state.habPick)?state.habPick:'';
+  for(let i=1;i<=dim;i++){const d=y+'-'+pad(m)+'-'+pad(i),fut=d>t,n=dayCount(d),hit=hk&&!fut&&habDone(hk,d);
+    cells+='<button class="cday'+(fut?' future':'')+(d===t?' today':'')+(hk?(hit?' hab-hit':' hab-miss'):(posted(d)?' posted':(!fut&&n>0?' some':'')))+'" data-act="open" data-date="'+d+'"'+(fut?' disabled':'')+' aria-label="'+nice(d)+', '+n+' of '+dailyTotal()+'"><span class="n">'+i+'</span><span class="hm">'+(!hk&&(day(d).hair||{}).wash?'<i class="hw'+((day(d).hair||{}).purple?' hp':'')+'"></i>':'')+'</span></button>'}
+  let h='<section class="sec"><div class="sec-h" style="align-items:center"><button class="navbtn" data-act="month" data-d="-1" aria-label="previous month">‹</button><div style="text-align:center"><div class="sec-t">'+MONTHS[m-1].toLowerCase()+'</div><div class="caps sec-s">'+y+'</div></div><button class="navbtn" data-act="month" data-d="1" aria-label="next month"'+(state.month>=t.slice(0,7)?' disabled':'')+'>›</button></div>'+habPicker(hk)+'<div class="cal">'+cells+'</div>'+habSummary(hk,y,m)+(Object.keys(state.days).some(k=>k.slice(0,7)===state.month&&state.days[k].hair&&state.days[k].hair.wash)?'<div class="hkey"><span><i></i>wash day</span><span><i class="hp"></i>purple shampoo</span></div>':'')+'</section>';
   const weeks=[];let w=mondayOf(t);const stop=startDate();
   while(w>=stop&&weeks.length<60){weeks.push(w);w=add(w,-7)}
   if(weeks.length)h+='<section class="sec"><div class="sec-h"><div><div class="sec-t">past weeks</div></div></div>'+weeks.slice(0,state.wkAll?weeks.length:2).map(wk=>{const s=weekStats(wk);
@@ -893,7 +932,7 @@ function renderArc(){
   return h+'</section></div>';
 }
 
-function render(){
+function render(){if(state.tab!=='history')state.habPick='';
   const app=document.getElementById('app'),tabsEl=document.querySelector('nav.tabs');
   if(authChecked&&!user){tabsEl.hidden=true;app.innerHTML=renderLogin();return}
   tabsEl.hidden=false;
@@ -952,6 +991,7 @@ document.addEventListener('click',e=>{
 
 let deferred=false;
 function safeRender(){const ae=document.activeElement;if(ae&&(ae.id==='food-note'||ae.id==='wa-note'||ae.id==='weight'||ae.classList.contains('meal-in'))){deferred=true;return}render()}
+document.addEventListener('change',e=>{if(e.target.id==='hab-pick'){state.habPick=e.target.value;render()}});
 document.addEventListener('input',e=>{if(e.target.id==='wa-note'){const v=e.target.value;setDay(state.date,x=>{const r=Object.assign({},x.arc||{});if(v.trim())r.note=v;else delete r.note;if(Object.keys(r).length)x.arc=r;else delete x.arc});return}if(e.target.id==='clear-date'){state.clearDate=e.target.value;if(state.clearState){state.clearState=null;render()}return}if(e.target.id==='weight'){const v=e.target.value.replace(/[^0-9.]/g,'');const n=parseFloat(v);setDay(state.date,x=>{if(v&&!isNaN(n))x.weight=Math.round(n*10)/10;else delete x.weight});return}if(e.target.classList&&e.target.classList.contains('meal-in')){grow(e.target);const k=e.target.dataset.meal,v=e.target.value;setDay(state.date,x=>{const m=Object.assign({},x.meals||{});if(!x.meals&&x.foodNote&&k!=='notes')m.notes=x.foodNote;m[k]=v;Object.keys(m).forEach(z=>{if(!m[z])delete m[z]});x.meals=m;x.foodNote=mealsToNote(m)});return}if(e.target.id==='food-note'){const v=e.target.value;setDay(state.date,x=>{x.foodNote=v})}});
 document.addEventListener('change',e=>{if(e.target.id==='sk-note'){skin().note=e.target.value.trim();saveCfg()}});
 document.addEventListener('focusout',e=>{if((e.target.id==='food-note'||e.target.id==='wa-note'||e.target.id==='weight'||(e.target.classList&&e.target.classList.contains('meal-in')))&&deferred){deferred=false;setTimeout(render,0)}});
