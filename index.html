@@ -440,7 +440,7 @@ function weekStats(mon){
 }
 
 function setDay(d,fn){const x=clone(state.days[d]);x.checks=x.checks||{};fn(x);x.date=d;state.days[d]=x;lsSet('lol.days',state.days);queueSave('days',d,x,pendingDays)}
-const APP_VERSION='2026-11-30-6';
+const APP_VERSION='2026-11-30-7';
 async function checkForUpdate(){
   try{
     const r=await fetch('version.json?t='+Date.now(),{cache:'no-store'});if(!r.ok)return;
@@ -829,7 +829,7 @@ function renderArc(){
   const wd=[0,1,2,3,4].map(i=>add(mon,i)),kept=wd.filter(d=>d<=t&&waN(d)>=4).length;
   h+='<section class="sec"><div class="sec-h"><div class="sec-t">this week</div><div class="caps">'+kept+' of 5</div></div><div class="wa-days">';
   ['m','t','w','t','f'].forEach((l,i)=>{const n=waN(wd[i]);h+='<div class="d"><span class="o'+(n>=4?' on':n>0?' fl':'')+'"></span>'+l+'</div>'});
-  h+='</div><div class="sub" style="text-align:center">full circle = all four kept · light = some</div></section>';
+  h+='</div></section>';
   let all=0,won=0;for(let d=WA_START;d<=t&&d<=WA_END;d=add(d,1)){const w=parse(d).getDay();if(w>=1&&w<=5){all++;if(waN(d)>=4)won++}}
   h+='<section class="sec"><div class="sec-h"><div class="sec-t">the arc so far</div></div>';
   h+='<div class="wa-goal"><span class="lbl">weekdays kept</span><span class="sub">'+won+' of '+all+'</span></div></section>';
@@ -841,8 +841,8 @@ function renderArc(){
   const hs=prac('headstand'),dr=prac('drumming');
   h+='<section class="sec"><div class="sec-h"><div><div class="sec-t">by february 28</div><div class="caps sec-s">90-day goals</div></div></div>';
   h+=goal('hold a headstand',hs/PRAC*100,'');
-  h+=goal('play one full drum song',dr/PRAC*100,'');
-  h+=goal('full spiritual weeks',spW/WKS*100,spW+' of '+WKS+' weeks');
+  h+=goal('play one song on drums',dr/PRAC*100,'');
+  h+=goal('full spiritual week',spW/WKS*100,spW+' of '+WKS+' weeks');
   h+=goal('move 4 of 5 weekdays',mvW/WKS*100,mvW+' of '+WKS+' weeks');
   return h+'</section></div>';
 }
