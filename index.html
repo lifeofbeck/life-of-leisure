@@ -336,6 +336,7 @@ nav.tabs{background:#EEF1F4!important}
 .wa-gl{display:block;width:100%;padding:12px 0;border-bottom:1px solid var(--line);text-align:left}
 .wa-gh{display:flex;justify-content:space-between;align-items:baseline}
 .wa-gl .bar{margin:8px 0 6px}
+.wa-star{color:#8A6A52;font-size:.8em;margin:0 3px}
 </style>
 </head>
 <body>
@@ -438,7 +439,7 @@ function weekStats(mon){
 }
 
 function setDay(d,fn){const x=clone(state.days[d]);x.checks=x.checks||{};fn(x);x.date=d;state.days[d]=x;lsSet('lol.days',state.days);queueSave('days',d,x,pendingDays)}
-const APP_VERSION='2026-11-30-3';
+const APP_VERSION='2026-11-30-4';
 async function checkForUpdate(){
   try{
     const r=await fetch('version.json?t='+Date.now(),{cache:'no-store'});if(!r.ok)return;
@@ -806,16 +807,16 @@ function renderLogin(){
 const WA_START='2026-12-01',WA_END='2027-02-28';
 const WA_PH=['10:15','8:30','10:15','9:00','10:15',null,null];
 function migrateSkin(){const c=cfg();if(c.skinV2)return;const k=skin();k.pm=JSON.parse(JSON.stringify(SKIN_PM_V2));k.note='';c.skinV2=true;state.cfg=c;saveCfg()}
-function waFive(dow){return[['spirit',SPIRIT[dow].toLowerCase(),'the daily text'],['walk','10k steps','a 20 minute walk'],['joy','headstand, drums or paint','five minutes'],['mind','affirm · gratitude · visualize','one of each'],['phone',WA_PH[dow]?'phone down by '+WA_PH[dow]:'phone down early','phone out of bed']]}
-function waN(d){const r=day(d).arc||{};return['spirit','walk','joy','mind','phone'].filter(k=>r[k]).length}
+function waFive(dow){return[['spirit','spiritual',SPIRIT[dow].toLowerCase()],['walk','body','10k steps'],['joy','joy','headstand, drums or paint'],['mind','mind','affirm · gratitude · visualize']]}
+function waN(d){const r=Object.assign({},day(d).arc||{});if(dayChecks(d).spirit)r.spirit=2;return['spirit','walk','joy','mind'].filter(k=>r[k]).length}
 function waWeeks(fn){let n=0,m=mondayOf(WA_START>todayIso()?WA_START:WA_START);while(m<=todayIso()&&m<=WA_END){const ds=[0,1,2,3,4].map(i=>add(m,i)).filter(d=>d>=WA_START);if(ds.length&&add(m,4)<=todayIso()&&fn(ds))n++;m=add(m,7)}return n}
 function fiveSection(d){
-  const dow=parse(d).getDay(),wk=dow>=1&&dow<=5,r=Object.assign({},day(d).arc||{});
+  const dow=parse(d).getDay(),r=Object.assign({},day(d).arc||{});
   if(dayChecks(d).spirit&&!r.spirit)r.spirit=2;
   const five=waFive(dow),done=five.filter(f=>r[f[0]]).length;
-  let h='<section class="sec"><div class="sec-h"><div><div class="sec-t">the weekday five</div><div class="caps sec-s">'+(wk?FULLDOW[dow].toLowerCase()+' · counts toward the arc':'weekend · bonus only')+'</div></div><div class="caps">'+done+' / 5</div></div>';
-  five.forEach(f=>{const s=+r[f[0]]||0;h+='<button class="row" data-act="arc" data-k="'+f[0]+'" aria-label="'+esc(f[1])+(s===2?', done':s===1?', minimum kept':'')+'"><span class="wa-m'+(s===1?' f':s===2?' d':'')+'">'+(s===2?'✓':'')+'</span><span><span class="lbl">'+esc(f[1])+'</span>'+(s===1?'<span class="wa-floor">kept the minimum · '+esc(f[2])+'</span>':'')+'</span></button>'});
-  return h+'<div class="sub" style="text-align:center;padding-top:10px">tap once for the minimum · twice for all of it</div></section>';
+  let h='<section class="sec"><div class="sec-h"><div><div class="sec-t">the weekday four</div><div class="caps sec-s">'+FULLDOW[dow].toLowerCase()+'</div></div><div class="caps">'+done+' / 4</div></div>';
+  five.forEach(f=>{const on=!!r[f[0]];h+='<button class="row'+(on?' on':'')+'" data-act="arc" data-k="'+f[0]+'" aria-pressed="'+on+'"><span class="mark">'+CHECK+'</span><span class="lbl">'+f[1]+' <span class="wa-star">✶</span> '+esc(f[2])+'</span></button>'});
+  return h+'</section>';
 }
 function showedUpSection(d){const r=day(d).arc||{};
   return '<section class="sec"><div class="sec-h"><div class="sec-t">today I showed up</div></div><textarea class="wa-note" id="wa-note" rows="2" placeholder="one thing I followed through on…">'+esc(r.note||'')+'</textarea></section>';}
@@ -824,11 +825,11 @@ function renderArc(){
   let h='<div class="wa-pg"><div class="wa-hero"><div class="wa-imgs"><img src="img/arc1.jpg" alt=""><img src="img/arc2.jpg" alt=""><img src="img/arc3.jpg" alt=""></div><div class="wa-script">the winter arc</div></div>';
   h+='<div class="wa-tick"><span>if nothing changes, nothing changes</span></div>';
   const mon=mondayOf(t);
-  const wd=[0,1,2,3,4].map(i=>add(mon,i)),kept=wd.filter(d=>d<=t&&waN(d)>=5).length;
+  const wd=[0,1,2,3,4].map(i=>add(mon,i)),kept=wd.filter(d=>d<=t&&waN(d)>=4).length;
   h+='<section class="sec"><div class="sec-h"><div class="sec-t">this week</div><div class="caps">'+kept+' of 5</div></div><div class="wa-days">';
-  ['m','t','w','t','f'].forEach((l,i)=>{const n=waN(wd[i]);h+='<div class="d"><span class="o'+(n>=5?' on':n>0?' fl':'')+'"></span>'+l+'</div>'});
-  h+='</div><div class="sub" style="text-align:center">full circle = all five kept · light = some</div></section>';
-  let all=0,won=0;for(let d=WA_START;d<=t&&d<=WA_END;d=add(d,1)){const w=parse(d).getDay();if(w>=1&&w<=5){all++;if(waN(d)>=5)won++}}
+  ['m','t','w','t','f'].forEach((l,i)=>{const n=waN(wd[i]);h+='<div class="d"><span class="o'+(n>=4?' on':n>0?' fl':'')+'"></span>'+l+'</div>'});
+  h+='</div><div class="sub" style="text-align:center">full circle = all four kept · light = some</div></section>';
+  let all=0,won=0;for(let d=WA_START;d<=t&&d<=WA_END;d=add(d,1)){const w=parse(d).getDay();if(w>=1&&w<=5){all++;if(waN(d)>=4)won++}}
   h+='<section class="sec"><div class="sec-h"><div class="sec-t">the arc so far</div></div>';
   h+='<div class="wa-goal"><span class="lbl">weekdays kept</span><span class="sub">'+won+' of '+all+'</span></div></section>';
   const g=cfg().arcGoals||{},PRAC=36,WKS=13;
@@ -872,7 +873,7 @@ document.addEventListener('click',e=>{
   else if(a==='fresh'){if(state.fresh==='confirm'){startFresh();return}state.fresh='confirm'}
   else if(a==='food'){const k=b.dataset.k;setDay(d,x=>{x.food=x.food===k?null:k})}
   else if(a==='hobby'){const k=b.dataset.k;setDay(d,x=>{const h=new Set(hobbiesOf(x));h.has(k)?h.delete(k):h.add(k);x.hobbies=[...h];delete x.hobby})}
-  else if(a==='arc'){const k=b.dataset.k;setDay(d,x=>{const r=Object.assign({},x.arc||{});r[k]=((+r[k]||0)+1)%3;if(!r[k])delete r[k];if(k==='spirit'){if(r[k])x.checks.spirit=true;else delete x.checks.spirit}if(Object.keys(r).length)x.arc=r;else delete x.arc})}
+  else if(a==='arc'){const k=b.dataset.k;setDay(d,x=>{const r=Object.assign({},x.arc||{});if(k==='spirit'&&!r[k]&&x.checks.spirit)r[k]=2;r[k]=r[k]?0:2;if(!r[k])delete r[k];if(k==='spirit'){if(r[k])x.checks.spirit=true;else delete x.checks.spirit}if(Object.keys(r).length)x.arc=r;else delete x.arc})}
   else if(a==='arcgoal'){const c=cfg();c.arcGoals=Object.assign({},c.arcGoals||{});c.arcGoals[b.dataset.k]=!c.arcGoals[b.dataset.k];state.cfg=c;saveCfg()}
   else if(a==='mealprep'){const w=state.week,x=clone(state.weeks[w]);x.mealPrep=!x.mealPrep;state.weeks[w]=x;lsSet('lol.weeks',state.weeks);queueSave('weeks',w,x,pendingWeeks)}
   else if(a==='tab'){state.tab=b.dataset.t;lsSet('lol.tab',state.tab);if(['today','food','body'].includes(state.tab))state.date=todayIso();if(state.tab==='week')state.week=mondayOf(todayIso());window.scrollTo(0,0)}
