@@ -315,8 +315,8 @@ nav.tabs{background:#EEF1F4!important}
 .wa-script{position:absolute;left:0;right:0;top:42%;font-family:'Pinyon Script',cursive;font-size:58px;color:#fff;line-height:1;text-transform:none;pointer-events:none}
 .wa-sub{font-family:'Playfair Display',serif;font-size:13px;letter-spacing:.18em;text-transform:uppercase;color:#5A3E2B;margin-top:14px}
 .wa-it{font-family:'Playfair Display',serif;font-style:italic;font-size:15px;color:#2B3445;margin-top:2px}
-.wa-tick{margin:-30px -22px 0;border-top:1.5px solid #2B3445;border-bottom:1.5px solid #2B3445;background:#fff;overflow:hidden;white-space:nowrap;padding:6px 0}
-.wa-tick span{display:inline-block;font-family:'Playfair Display',serif;font-size:21px;color:#2B3445;animation:wamq 26s linear infinite;padding-left:4px}
+.wa-tick{margin:-30px -22px 0;border-top:1.5px solid #2B3445;border-bottom:1.5px solid #2B3445;background:#fff;text-align:center;padding:8px 12px}
+.wa-tick span{font-family:'Playfair Display',serif;font-size:21px;color:#2B3445}
 @keyframes wamq{from{transform:translateX(0)}to{transform:translateX(-50%)}}
 .wa-m{width:20px;height:20px;border-radius:50%;border:1px solid var(--soft);flex-shrink:0;display:grid;place-items:center;color:#fff;font-size:12px}
 .wa-m.f{border-color:#5A3E2B}.wa-m.f::after{content:'';width:8px;height:8px;border-radius:50%;background:#5A3E2B}
@@ -430,7 +430,7 @@ function weekStats(mon){
 }
 
 function setDay(d,fn){const x=clone(state.days[d]);x.checks=x.checks||{};fn(x);x.date=d;state.days[d]=x;lsSet('lol.days',state.days);queueSave('days',d,x,pendingDays)}
-const APP_VERSION='2026-11-29-1';
+const APP_VERSION='2026-11-30-1';
 async function checkForUpdate(){
   try{
     const r=await fetch('version.json?t='+Date.now(),{cache:'no-store'});if(!r.ok)return;
@@ -518,7 +518,7 @@ async function flushCfg(){
 const CHECK='<svg width="10" height="10" viewBox="0 0 10 10" aria-hidden="true"><path d="M2 5.3l2.1 2.1L8 2.8" stroke="#F7F3EC" stroke-width="1.5" fill="none" stroke-linecap="round" stroke-linejoin="round"/></svg>';
 function header(){
   const qi=quarterInfo(state.tab==='week'?state.week:todayIso());
-  return '<header class="top"><button class="menubtn" data-act="settings" aria-label="menu"><svg width="22" height="14" viewBox="0 0 22 14" aria-hidden="true"><path d="M1 1h20M1 7h20M5 13h16" stroke="currentColor" stroke-width="1.4" stroke-linecap="round"/></svg></button><div class="caps">'+longDate(todayIso())+'</div><div class="wordmark">keep your promises</div><div class="caps tagline">becoming someone I can rely on</div><div class="caps qline">q'+qi.q+' · week '+qi.wk+' of '+qi.total+'</div></header>';
+  return '<header class="top"><button class="menubtn" data-act="settings" aria-label="menu"><svg width="22" height="14" viewBox="0 0 22 14" aria-hidden="true"><path d="M1 1h20M1 7h20M5 13h16" stroke="currentColor" stroke-width="1.4" stroke-linecap="round"/></svg></button><div class="caps">'+longDate(todayIso())+'</div><div class="wordmark">keep your promises</div><div class="caps qline">q'+qi.q+' · week '+qi.wk+' of '+qi.total+'</div></header>';
 }
 function greeting(){const h=new Date().getHours();return h<12?'good morning':h<17?'good afternoon':'good evening'}
 function habitRow(key,label,date,sub){
@@ -806,9 +806,9 @@ function renderArc(){
   const dn=Math.round((parse(t)-parse(WA_START))/864e5)+1;
   const dayTxt=dn<1?'day 1 of 90 · begins '+(dn===0?'tomorrow':'tuesday'):dn>90?'90 of 90 · you did it':'day '+dn+' of 90';
   const five=waFive(dow),done=five.filter(f=>r[f[0]]).length;
-  let h='<div class="wa-hero"><div class="wa-imgs"><img src="img/arc1.jpg" alt=""><img src="img/arc2.jpg" alt=""><img src="img/arc3.jpg" alt=""></div><div class="wa-script">the winter arc</div><div class="wa-sub">'+dayTxt+'</div><div class="wa-it">not perfect. just reliable.</div></div>';
-  const tk='if nothing changes, nothing changes &nbsp;✶&nbsp; ';
-  h+='<div class="wa-tick" aria-hidden="true"><span>'+tk.repeat(8)+'</span></div>';
+  let h='<div class="wa-hero"><div class="wa-imgs"><img src="img/arc1.jpg" alt=""><img src="img/arc2.jpg" alt=""><img src="img/arc3.jpg" alt=""></div><div class="wa-script">the winter arc</div></div>';
+  
+  h+='<div class="wa-tick"><span>if nothing changes, nothing changes</span></div>';
   h+='<section class="sec"><div class="sec-h"><div><div class="sec-t">the weekday five</div><div class="caps sec-s">'+(wk?'counts toward the arc':'weekend · bonus only')+'</div></div><div class="caps">'+done+' / 5</div></div>';
   five.forEach(f=>{const s=+r[f[0]]||0;h+='<button class="row" data-act="arc" data-k="'+f[0]+'" aria-label="'+esc(f[1])+(s===2?', done':s===1?', minimum kept':'')+'"><span class="wa-m'+(s===1?' f':s===2?' d':'')+'">'+(s===2?'✓':'')+'</span><span><span class="lbl">'+esc(f[1])+'</span>'+(s===1?'<span class="wa-floor">kept the minimum · '+esc(f[2])+'</span>':'')+'</span></button>'});
   h+='<div class="sub" style="text-align:center;padding-top:10px">tap once for the minimum · twice for all of it</div></section>';
