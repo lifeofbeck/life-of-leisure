@@ -440,7 +440,7 @@ function weekStats(mon){
 }
 
 function setDay(d,fn){const x=clone(state.days[d]);x.checks=x.checks||{};fn(x);x.date=d;state.days[d]=x;lsSet('lol.days',state.days);queueSave('days',d,x,pendingDays)}
-const APP_VERSION='2026-11-30-7';
+const APP_VERSION='2026-11-30-8';
 async function checkForUpdate(){
   try{
     const r=await fetch('version.json?t='+Date.now(),{cache:'no-store'});if(!r.ok)return;
@@ -805,7 +805,7 @@ function startDate(){const c=cfg();return c.start&&c.start>APP_START?c.start:APP
 function renderLogin(){
   return '<header class="top" style="padding-top:40px"><div class="wordmark">keep your promises</div><div class="caps tagline">the life of leisure is earned</div></header><form class="login" id="login"><div class="sec-t">welcome</div><label for="login-email" class="caps">email</label><input id="login-email" type="email" autocomplete="username" required><label for="login-pw" class="caps">password</label><input id="login-pw" type="password" autocomplete="current-password" required>'+(loginErr?'<div class="err">'+esc(loginErr)+'</div>':'')+'<button type="submit" class="chip on" style="align-self:flex-start;margin-top:8px">sign in</button><div class="sub">you only have to do this once on this phone.</div></form>';
 }
-const WA_START='2026-12-01',WA_END='2027-02-28';
+const WA_START='2026-11-30',WA_END='2027-02-28';
 const WA_PH=['10:15','8:30','10:15','9:00','10:15',null,null];
 function migrateSkin(){const c=cfg();if(c.skinV2)return;const k=skin();k.pm=JSON.parse(JSON.stringify(SKIN_PM_V2));k.note='';c.skinV2=true;state.cfg=c;saveCfg()}
 function waFive(dow){return[['spirit','spiritual',SPIRIT[dow].toLowerCase()],['walk','body','10k steps'],['joy','joy','headstand, drums, or hobby'],['mind','mind','affirm · gratitude · visualize']]}
