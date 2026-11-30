@@ -440,7 +440,7 @@ function weekStats(mon){
 }
 
 function setDay(d,fn){const x=clone(state.days[d]);x.checks=x.checks||{};fn(x);x.date=d;state.days[d]=x;lsSet('lol.days',state.days);queueSave('days',d,x,pendingDays)}
-const APP_VERSION='2026-11-30-10';
+const APP_VERSION='2026-11-30-11';
 async function checkForUpdate(){
   try{
     const r=await fetch('version.json?t='+Date.now(),{cache:'no-store'});if(!r.ok)return;
@@ -778,9 +778,53 @@ function manageList(sec,title){
   if(off.length)h+='<div class="arch"><div class="caps">archived</div>'+off.map(x=>{const cf=state.delKey===x[0];return '<div class="row"><span class="lbl" style="flex:1;color:var(--muted)">'+esc(x[1].toLowerCase())+'</span><button class="mini" style="color:var(--turq)" data-act="restore" data-k="'+esc(x[0])+'">restore</button><button class="mini'+(cf?' del-on':'')+'" style="margin-left:14px" data-act="delhabit" data-sec="'+sec+'" data-k="'+esc(x[0])+'">'+(cf?'tap to delete':'delete')+'</button></div>'}).join('')+'</div>';
   return h+'</section>';
 }
+const PUSH_PUB='BDxod5IQ2k5ma9iEw1c31tju2pmiL5fEuC5ngkj5Q5qm_mbWv5dM1o4c89uIr4tY_XEGfuMQRhQwxJt1R_kaJMM';
+function b64u(s){const p='='.repeat((4-s.length%4)%4),b=atob((s+p).replace(/-/g,'+').replace(/_/g,'/'));return Uint8Array.from([...b].map(c=>c.charCodeAt(0)))}
+function pushSupported(){return 'serviceWorker' in navigator&&'PushManager' in window&&'Notification' in window}
+function isStandalone(){return window.matchMedia('(display-mode: standalone)').matches||navigator.standalone===true}
+async function pushStatus(){if(!pushSupported())return'unsupported';try{const r=await navigator.serviceWorker.ready,sub=await r.pushManager.getSubscription();return sub&&Notification.permission==='granted'?'on':Notification.permission==='denied'?'denied':'off'}catch(e){return'off'}}
+async function pushOn(){
+  if(!pushSupported()){state.push='unsupported';render();return}
+  if(!user||!sb){state.push='signin';render();return}
+  state.push='working';render();
+  try{
+    const perm=await Notification.requestPermission();
+    if(perm!=='granted'){state.push='denied';render();return}
+    const r=await navigator.serviceWorker.ready;
+    let sub=await r.pushManager.getSubscription();
+    if(!sub)sub=await r.pushManager.subscribe({userVisibleOnly:true,applicationServerKey:b64u(PUSH_PUB)});
+    const j=sub.toJSON();
+    const {error}=await sb.from('push_subs').upsert({endpoint:j.endpoint,user_id:user.id,sub:j},{onConflict:'endpoint'});
+    if(error)throw error;
+    state.push='on';
+  }catch(e){console.warn(e);state.push='error'}
+  render();
+}
+async function pushOff(){
+  state.push='working';render();
+  try{const r=await navigator.serviceWorker.ready,sub=await r.pushManager.getSubscription();if(sub){if(sb)await sb.from('push_subs').delete().eq('endpoint',sub.endpoint);await sub.unsubscribe()}state.push='off'}catch(e){console.warn(e);state.push='error'}
+  render();
+}
+async function pushTest(){
+  state.pushMsg='sending…';render();
+  try{const {data,error}=await sb.functions.invoke('sola-reminder',{body:{}});if(error)throw error;state.pushMsg=data&&data.sent?'sent. it should pop up in a few seconds.':'nothing sent. try turning reminders off and on again.'}catch(e){console.warn(e);state.pushMsg='that didn’t go through. try again.'}
+  render();
+}
+function pushSection(){
+  const st=state.push;
+  if(st===undefined){pushStatus().then(v=>{state.push=v;render()});}
+  let h='<section class="sec"><div class="sec-h"><div><div class="sec-t">reminders</div><div class="caps sec-s">8pm · monday to friday</div></div></div><div class="group"><div class="sub" style="font-style:normal">a nudge at 8pm on weekdays, only if your four pillars aren’t all checked yet.</div>';
+  if(st==='unsupported'||(!isStandalone()&&st!=='on'))h+='<div class="sub">open sola from your home screen icon to turn these on. iphones only allow notifications for apps added to the home screen.</div>';
+  else if(st==='denied')h+='<div class="sub">notifications are blocked for sola. turn them on in iphone settings → notifications → sola, then come back here.</div>';
+  else if(st==='signin')h+='<div class="sub">sign in first, then try again.</div>';
+  else if(st==='on')h+='<div style="display:flex;gap:8px;flex-wrap:wrap"><button class="chip on" data-act="pushoff">reminders on ✓ · tap to turn off</button><button class="chip" data-act="pushtest">send a test</button></div>'+(state.pushMsg?'<div class="sub">'+state.pushMsg+'</div>':'');
+  else h+='<div><button class="chip" data-act="pushon">'+(st==='working'?'turning on…':'turn on reminders')+'</button></div>'+(st==='error'?'<div class="sub">that didn’t work. check your connection and try again.</div>':'');
+  return h+'</div></section>';
+}
 function renderSettings(){
   const t=todayIso(),cd=state.clearDate||t,cs=state.clearState,rs=state.resetState;
   let h='<div class="setbar"><button class="today-link" data-act="closeset">‹ back</button><div class="sec-t">settings</div><span style="width:44px"></span></div>';
+  h+=pushSection();
   h+=manageList('morning','morning habits')+manageList('night','night habits')+manageList('hobbies','hobbies')+manageSkin();
   {const wdAll=Object.keys(state.days).filter(d=>state.days[d]&&state.days[d].weight!=null).sort().reverse(),wn=state.wN||10,wd=wdAll.slice(0,wn);
    h+='<section class="sec"><div class="sec-h"><div class="sec-t">weigh-ins</div><div class="caps">'+wdAll.length+' logged</div></div>'+(wd.length?wd.map(d=>{const cf=state.delW===d;return '<div class="row"><span class="caps" style="width:104px;white-space:nowrap">'+nice(d).split(', ')[0]+' '+(+d.slice(8))+' '+MONTHS[+d.slice(5,7)-1].slice(0,3).toLowerCase()+'</span><span class="lbl" style="flex:1">'+esc(state.days[d].weight)+'</span><button class="mini'+(cf?' del-on':'')+'" data-act="delweight" data-date="'+d+'">'+(cf?'tap to delete':'delete')+'</button></div>'}).join(''):'<div class="sub" style="padding-top:12px">no weigh-ins yet.</div>')+(wdAll.length>wn?'<button class="more" data-act="wolder">show older</button>':'')+'</section>';}
@@ -879,6 +923,9 @@ document.addEventListener('click',e=>{
   else if(a==='arc'){const k=b.dataset.k;setDay(d,x=>{const r=Object.assign({},x.arc||{});if(k==='spirit'&&!r[k]&&x.checks.spirit)r[k]=2;r[k]=r[k]?0:2;if(!r[k])delete r[k];if(k==='spirit'){if(r[k])x.checks.spirit=true;else delete x.checks.spirit}if(Object.keys(r).length)x.arc=r;else delete x.arc})}
   else if(a==='arcgoal'){const c=cfg();c.arcGoals=Object.assign({},c.arcGoals||{});c.arcGoals[b.dataset.k]=!c.arcGoals[b.dataset.k];state.cfg=c;saveCfg()}
   else if(a==='wkall'){state.wkAll=!state.wkAll}
+  else if(a==='pushon'){pushOn();return}
+  else if(a==='pushoff'){pushOff();return}
+  else if(a==='pushtest'){pushTest();return}
   else if(a==='mealprep'){const w=state.week,x=clone(state.weeks[w]);x.mealPrep=!x.mealPrep;state.weeks[w]=x;lsSet('lol.weeks',state.weeks);queueSave('weeks',w,x,pendingWeeks)}
   else if(a==='tab'){state.tab=b.dataset.t;lsSet('lol.tab',state.tab);if(['today','food','body'].includes(state.tab))state.date=todayIso();if(state.tab==='week')state.week=mondayOf(todayIso());window.scrollTo(0,0)}
   else if(a==='day'){const v=b.dataset.d;state.date=v==='today'?todayIso():add(state.date,+v);if(state.date>todayIso())state.date=todayIso()}
