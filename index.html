@@ -337,6 +337,7 @@ nav.tabs{background:#EEF1F4!important}
 .wa-gh{display:flex;justify-content:space-between;align-items:baseline}
 .wa-gl .bar{margin:8px 0 6px}
 .wa-star{color:#8A6A52;font-size:.8em;margin:0 3px}
+.wk-more{width:100%;padding:12px 0;font-size:15px;font-style:italic;color:var(--muted);text-align:center;border-bottom:1px solid var(--line)}
 </style>
 </head>
 <body>
@@ -439,7 +440,7 @@ function weekStats(mon){
 }
 
 function setDay(d,fn){const x=clone(state.days[d]);x.checks=x.checks||{};fn(x);x.date=d;state.days[d]=x;lsSet('lol.days',state.days);queueSave('days',d,x,pendingDays)}
-const APP_VERSION='2026-11-30-5';
+const APP_VERSION='2026-11-30-6';
 async function checkForUpdate(){
   try{
     const r=await fetch('version.json?t='+Date.now(),{cache:'no-store'});if(!r.ok)return;
@@ -672,7 +673,7 @@ function renderWeekHabit(){
   const row=r=>'<div class="rt"><span class="rt-l">'+r.k+'</span><span class="rt-dots">'+s.days.map(d=>r.k==='clean eating'?fcell(d,d>t):cell(r.fn(d),d>t)).join('')+'</span><span class="rt-n">'+r.v+'</span></div>'+(r.det?'<div class="rt-det">'+r.det+'</div>':'');
   R[0].det='';R[1].det='';
   const wsum=s.days.reduce((a,d)=>a+(+day(d).water||0),0),wrow={k:'water',v:fmtW(wsum),fn:d=>Math.min(1,(+day(d).water||0)/WATER_GOAL)};
-  h+='<section class="sec"><div class="sec-h"><div><div class="sec-t">showing up</div><div class="caps sec-s">days you did each one</div></div></div>'+hdr+R.slice(0,4).map(row).join('')+row(wrow)+'</section>';
+  h+='<section class="sec"><div class="sec-h"><div><div class="sec-t">showing up</div><div class="caps sec-s">days you did each one</div></div></div>'+hdr+R.slice(0,4).filter(r=>r.k!=='clean eating').map(row).join('')+row(wrow)+'</section>';
   {const skr=[['am skincare','skinam'],['pm skincare','skinpm']].map(([k,key])=>({k,fn:d=>dayChecks(d)[key]?1:0,v:s.days.filter(d=>dayChecks(d)[key]).length}));
   h+='<section class="sec"><div class="sec-h"><div><div class="sec-t">skincare</div><div class="caps sec-s">days you did it</div></div></div>'+hdr+skr.map(row).join('')+'</section>';}
   h+='<section class="sec"><div class="sec-h"><div><div class="sec-t">routines</div><div class="caps sec-s">% of habits checked</div></div></div>'+hdr+R.slice(4).map(row).join('')+'</section>';
@@ -688,8 +689,8 @@ function renderHistory(){
   let h='<section class="sec"><div class="sec-h" style="align-items:center"><button class="navbtn" data-act="month" data-d="-1" aria-label="previous month">‹</button><div style="text-align:center"><div class="sec-t">'+MONTHS[m-1].toLowerCase()+'</div><div class="caps sec-s">'+y+'</div></div><button class="navbtn" data-act="month" data-d="1" aria-label="next month"'+(state.month>=t.slice(0,7)?' disabled':'')+'>›</button></div><div class="cal">'+cells+'</div>'+(Object.keys(state.days).some(k=>k.slice(0,7)===state.month&&state.days[k].hair&&state.days[k].hair.wash)?'<div class="hkey"><span><i></i>wash day</span><span><i class="hp"></i>purple shampoo</span></div>':'')+'</section>';
   const weeks=[];let w=mondayOf(t);const stop=startDate();
   while(w>=stop&&weeks.length<60){weeks.push(w);w=add(w,-7)}
-  if(weeks.length)h+='<section class="sec"><div class="sec-h"><div><div class="sec-t">past weeks</div></div></div>'+weeks.map(wk=>{const s=weekStats(wk);
-    return '<button class="sc" data-act="openweek" data-w="'+wk+'"><div style="display:flex;justify-content:space-between;width:100%"><span class="lbl" style="font-style:italic">week of '+nice(wk).split(', ')[1].toLowerCase()+'</span></div><div class="sc-row">workouts '+s.fit+' · hobbies '+s.hobby+' · spiritual '+s.spirit+'</div></button>'}).join('')+'</section>';
+  if(weeks.length)h+='<section class="sec"><div class="sec-h"><div><div class="sec-t">past weeks</div></div></div>'+weeks.slice(0,state.wkAll?weeks.length:2).map(wk=>{const s=weekStats(wk);
+    return '<button class="sc" data-act="openweek" data-w="'+wk+'"><div style="display:flex;justify-content:space-between;width:100%"><span class="lbl" style="font-style:italic">week of '+nice(wk).split(', ')[1].toLowerCase()+'</span></div><div class="sc-row">workouts '+s.fit+' · hobbies '+s.hobby+' · spiritual '+s.spirit+'</div></button>'}).join('')+(weeks.length>2?'<button class="wk-more" data-act="wkall">'+(state.wkAll?'show less ▴':'see all '+weeks.length+' weeks ▾')+'</button>':'')+'</section>';
   {const ym=state.month,[yy,mm]=ym.split('-').map(Number),ds=Object.keys(state.days).filter(k=>k.slice(0,7)===ym&&k<=t&&k>=startDate());
    const logged=ds.filter(k=>{const x=day(k);return Object.keys(x.checks||{}).length||(x.workouts||[]).length||x.food||(x.foodNote||'').trim()||hobbiesOf(x).length}).length;
    const wo=ds.filter(k=>(day(k).workouts||[]).length).length,cl=ds.filter(k=>day(k).food==='clean').length,hb=ds.filter(k=>hobbiesOf(day(k)).length).length;
@@ -875,6 +876,7 @@ document.addEventListener('click',e=>{
   else if(a==='hobby'){const k=b.dataset.k;setDay(d,x=>{const h=new Set(hobbiesOf(x));h.has(k)?h.delete(k):h.add(k);x.hobbies=[...h];delete x.hobby})}
   else if(a==='arc'){const k=b.dataset.k;setDay(d,x=>{const r=Object.assign({},x.arc||{});if(k==='spirit'&&!r[k]&&x.checks.spirit)r[k]=2;r[k]=r[k]?0:2;if(!r[k])delete r[k];if(k==='spirit'){if(r[k])x.checks.spirit=true;else delete x.checks.spirit}if(Object.keys(r).length)x.arc=r;else delete x.arc})}
   else if(a==='arcgoal'){const c=cfg();c.arcGoals=Object.assign({},c.arcGoals||{});c.arcGoals[b.dataset.k]=!c.arcGoals[b.dataset.k];state.cfg=c;saveCfg()}
+  else if(a==='wkall'){state.wkAll=!state.wkAll}
   else if(a==='mealprep'){const w=state.week,x=clone(state.weeks[w]);x.mealPrep=!x.mealPrep;state.weeks[w]=x;lsSet('lol.weeks',state.weeks);queueSave('weeks',w,x,pendingWeeks)}
   else if(a==='tab'){state.tab=b.dataset.t;lsSet('lol.tab',state.tab);if(['today','food','body'].includes(state.tab))state.date=todayIso();if(state.tab==='week')state.week=mondayOf(todayIso());window.scrollTo(0,0)}
   else if(a==='day'){const v=b.dataset.d;state.date=v==='today'?todayIso():add(state.date,+v);if(state.date>todayIso())state.date=todayIso()}
