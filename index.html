@@ -446,7 +446,7 @@ function weekStats(mon){
 }
 
 function setDay(d,fn){const x=clone(state.days[d]);x.checks=x.checks||{};fn(x);x.date=d;state.days[d]=x;lsSet('lol.days',state.days);queueSave('days',d,x,pendingDays)}
-const APP_VERSION='2026-11-30-12';
+const APP_VERSION='2026-11-30-13';
 async function checkForUpdate(){
   try{
     const r=await fetch('version.json?t='+Date.now(),{cache:'no-store'});if(!r.ok)return;
@@ -688,7 +688,7 @@ function renderWeekHabit(){
 function renderWeek(){return renderWeekHabit()}
 function habOptions(){
   const g=[];
-  g.push(['pillars',[['p:spirit','spiritual'],['p:walk','body · 10k steps'],['p:joy','joy'],['p:mind','mind']]]);
+  g.push(['pillars',[['p:all','all four pillars'],['p:spirit','spiritual']]]);
   g.push(['morning',list('morning').map(h=>['m:'+h[0],h[1].toLowerCase()])]);
   g.push(['night',list('night').map(h=>['m:'+h[0],h[1].toLowerCase()])]);
   g.push(['skincare',[['m:skinam','am skincare'],['m:skinpm','pm skincare']]]);
@@ -699,6 +699,7 @@ function habOptions(){
 }
 function habDone(key,d){
   const x=day(d),t=key.slice(0,1),k=key.slice(2);
+  if(key==='p:all')return waN(d)>=4;
   if(t==='p'){const a=x.arc||{},hb=hobbiesOf(x);return !!(a[k]||(k==='spirit'&&dayChecks(d).spirit)||(k==='joy'&&hb.length)||(k==='mind'&&hb.includes('journaling')))}
   if(t==='m')return !!dayChecks(d)[k];
   if(t==='w')return (x.workouts||[]).includes(k);
