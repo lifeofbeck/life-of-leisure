@@ -350,7 +350,6 @@ nav.tabs{background:#EEF1F4!important}
 .wr-day:first-child{padding-top:4px}
 .wr-h{display:flex;justify-content:space-between;align-items:baseline;margin-bottom:10px}
 .wr-name{font-family:'Bodoni Moda',serif;font-style:italic;font-weight:500;font-size:20px;color:#2B3445}
-.wr-today .wr-name{text-decoration:underline;text-decoration-thickness:1px;text-underline-offset:5px}
 .wr-list{list-style:none;margin:0;padding:0;display:flex;flex-direction:column;gap:9px}
 .wr-list li{font-size:16px;color:var(--ink);display:block;text-align:left;width:100%}
 .wr-list li::before,.wr-list li::after{content:none}
@@ -475,7 +474,7 @@ function weekStats(mon){
 }
 
 function setDay(d,fn){const x=clone(state.days[d]);x.checks=x.checks||{};fn(x);x.date=d;state.days[d]=x;lsSet('lol.days',state.days);queueSave('days',d,x,pendingDays)}
-const APP_VERSION='2026-12-01-4';
+const APP_VERSION='2026-12-01-5';
 async function checkForUpdate(){
   try{
     const r=await fetch('version.json?t='+Date.now(),{cache:'no-store'});if(!r.ok)return;
@@ -954,7 +953,7 @@ function routine(){const c=cfg();return c.routine||ROUTINE_START}
 function routineEdit(fn){const c=cfg(),r=JSON.parse(JSON.stringify(c.routine||ROUTINE_START));fn(r);c.routine=r;state.cfg=c;saveCfg();render()}
 function renderRoutine(){
   const r=routine(),ed=!!state.rtEdit,td=parse(todayIso()).getDay();
-  let h='<div class="setbar"><button class="today-link" data-act="closeset">‹ back</button><div class="sec-t">weekly routine</div><button class="today-link" data-act="rtedit">'+(ed?'done':'edit')+'</button></div>';
+  let h='<div class="setbar"><button class="today-link" data-act="closeset">‹ back</button><div class="sec-t">weekly routines</div><button class="today-link" data-act="rtedit">'+(ed?'done':'edit')+'</button></div>';
   h+='<div class="wr-legend">'+RT_CATS.map(c=>'<span><i style="color:'+c[1]+'">✶</i>'+c[0]+'</span>').join('')+'</div>';
   h+='<div class="wr">';
   RT_ORDER.forEach(d=>{const L=r[d]||[];
@@ -972,7 +971,7 @@ function renderArc(){
   const t=todayIso();
   let h='<div class="wa-pg"><div class="wa-hero"><div class="wa-imgs"><img src="img/arc1.jpg" alt=""><img src="img/arc2.jpg" alt=""><img src="img/arc3.jpg" alt=""></div><div class="wa-script">the winter arc</div></div>';
   h+='<div class="wa-tick"><span>if nothing changes, nothing changes</span></div>';
-  h+='<button class="wr-btn" data-act="routine"><span>weekly routine</span><span aria-hidden="true">→</span></button>';
+  h+='<button class="wr-btn" data-act="routine"><span>weekly routines</span><span aria-hidden="true">→</span></button>';
   const mon=mondayOf(t);
   const wd=[0,1,2,3,4].map(i=>add(mon,i)),kept=wd.filter(d=>d<=t&&waN(d)>=4).length;
   h+='<section class="sec"><div class="sec-h"><div class="sec-t">this week</div><div class="caps">'+kept+' of 5</div></div><div class="wa-days">';
