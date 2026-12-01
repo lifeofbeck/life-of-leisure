@@ -362,6 +362,17 @@ nav.tabs{background:#EEF1F4!important}
 .wr-star{font-size:1.3em;line-height:1;margin-right:8px;vertical-align:-1px}
 .wr-dot{font-size:22px;width:28px;flex-shrink:0;text-align:left}
 .wr-pick{display:flex;flex-wrap:wrap;gap:6px;padding:4px 0 12px 28px;border-bottom:1px solid var(--line)}
+.wr-list li{display:flex!important;align-items:baseline}
+.wr-time{display:inline-block;width:62px;flex-shrink:0;font-size:13px;letter-spacing:.04em;color:var(--muted);font-variant-numeric:tabular-nums}
+.wr-notime{color:var(--soft)}
+.wr-tin{width:118px!important;flex:0 0 118px!important;padding-left:12px!important;padding-right:6px!important}
+.wr-nin{flex:1;min-width:0}
+.rt-form{gap:6px}
+.setbar{margin-top:22px;padding-top:6px}
+.setbar .today-link{color:#2B3445!important;text-decoration:none!important;font-size:15px;padding:9px 16px;border:1px solid #2B3445;border-radius:999px;background:#fff;min-width:64px;min-height:40px;margin:0}
+.today-link{color:#2B3445!important}
+.wr-elbl{flex:1;display:flex;align-items:baseline;text-align:left;min-width:0}
+.wr-en{flex:1;min-width:0}
 </style>
 </head>
 <body>
@@ -464,7 +475,7 @@ function weekStats(mon){
 }
 
 function setDay(d,fn){const x=clone(state.days[d]);x.checks=x.checks||{};fn(x);x.date=d;state.days[d]=x;lsSet('lol.days',state.days);queueSave('days',d,x,pendingDays)}
-const APP_VERSION='2026-12-01-3';
+const APP_VERSION='2026-12-01-4';
 async function checkForUpdate(){
   try{
     const r=await fetch('version.json?t='+Date.now(),{cache:'no-store'});if(!r.ok)return;
@@ -936,6 +947,9 @@ function rtGuess(n){n=(n||'').toLowerCase();
   if(/hair|tan|skin|nail|mask|lash|brow|bath|shower|makeup|facial|gua sha|blow/.test(n))return 'self care';
   return 'personal'}
 function rtCat(x){return x.cat===undefined?rtGuess(x.n):x.cat}
+const RT_TDEF={r1_0:'11:00',r2_0:'06:00',r2_1:'09:00',r4_0:'07:00',r5_0:'09:00',r5_1:'10:00'};
+function rtTime(x){return x.t!==undefined?x.t:(RT_TDEF[x.id]||'')}
+function rtFmt(t){if(!t)return '';const[h,m]=t.split(':').map(Number);const ap=h<12?'am':'pm',hh=h%12||12;return hh+(m?':'+String(m).padStart(2,'0'):'')+ap}
 function routine(){const c=cfg();return c.routine||ROUTINE_START}
 function routineEdit(fn){const c=cfg(),r=JSON.parse(JSON.stringify(c.routine||ROUTINE_START));fn(r);c.routine=r;state.cfg=c;saveCfg();render()}
 function renderRoutine(){
@@ -945,11 +959,11 @@ function renderRoutine(){
   h+='<div class="wr">';
   RT_ORDER.forEach(d=>{const L=r[d]||[];
     h+='<div class="wr-day'+(d===td?' wr-today':'')+'"><div class="wr-h"><span class="wr-name">'+FULLDOW[d].toLowerCase()+'</span>'+(d===td?'<span class="caps">today</span>':'')+'</div>';
-    if(!ed){h+=L.length?'<ul class="wr-list">'+L.map(x=>'<li><span class="wr-star" style="color:'+rtCatColor(rtCat(x))+'">✶</span>'+esc(x.n)+'</li>').join('')+'</ul>':'<div class="sub">nothing yet</div>';}
+    if(!ed){h+=L.length?'<ul class="wr-list">'+L.map(x=>'<li><span class="wr-time">'+rtFmt(rtTime(x))+'</span><span class="wr-star" style="color:'+rtCatColor(rtCat(x))+'">✶</span>'+esc(x.n)+'</li>').join('')+'</ul>':'<div class="sub">nothing yet</div>';}
     else{
-      h+=L.map((x,i)=>state.rtRen===x.id?'<form class="row ren rt-form" id="rtren-form" data-d="'+d+'" data-id="'+x.id+'"><input id="rtren-in" class="pill-in" value="'+esc(x.n)+'" autocomplete="off" aria-label="rename"><button type="submit" class="chip on">save</button></form>'
-        :'<div class="row wr-row"><button class="wr-dot" data-act="rtcat" data-id="'+x.id+'" aria-label="category: '+rtCat(x)+'" style="color:'+rtCatColor(rtCat(x))+'">✶</button><button class="lbl" style="flex:1;text-align:left" data-act="rtren" data-id="'+x.id+'">'+esc(x.n)+'</button><button class="mini" data-act="rtmv" data-d="'+d+'" data-i="'+i+'" data-m="-1" aria-label="move up"'+(i===0?' disabled':'')+'>↑</button><button class="mini" data-act="rtmv" data-d="'+d+'" data-i="'+i+'" data-m="1" aria-label="move down"'+(i===L.length-1?' disabled':'')+'>↓</button><button class="mini'+(state.rtDel===x.id?' del-on':'')+'" data-act="rtdel" data-d="'+d+'" data-id="'+x.id+'">'+(state.rtDel===x.id?'tap to delete':'✕')+'</button></div>'+(state.rtCatOpen===x.id?'<div class="wr-pick">'+RT_CATS.map(c=>'<button class="chip'+(rtCat(x)===c[0]?' on':'')+'" data-act="rtsetcat" data-d="'+d+'" data-id="'+x.id+'" data-c="'+c[0]+'"><i style="color:'+c[1]+';font-style:normal">✶</i> '+c[0]+'</button>').join('')+'</div>':'')).join('');
-      h+='<form class="addrow rt-form" id="rtadd-'+d+'" data-d="'+d+'"><input class="pill-in" placeholder="add to '+FULLDOW[d].toLowerCase()+'" autocomplete="off" aria-label="add to '+FULLDOW[d].toLowerCase()+'"><button type="submit" class="chip on">add</button></form>';
+      h+=L.map((x,i)=>state.rtRen===x.id?'<form class="row ren rt-form" id="rtren-form" data-d="'+d+'" data-id="'+x.id+'"><input id="rtren-t" type="time" class="pill-in wr-tin" value="'+rtTime(x)+'" aria-label="time"><input id="rtren-in" class="pill-in" value="'+esc(x.n)+'" autocomplete="off" aria-label="rename"><button type="submit" class="chip on">save</button></form>'
+        :'<div class="row wr-row"><button class="wr-dot" data-act="rtcat" data-id="'+x.id+'" aria-label="category: '+rtCat(x)+'" style="color:'+rtCatColor(rtCat(x))+'">✶</button><button class="lbl wr-elbl" data-act="rtren" data-id="'+x.id+'">'+(rtTime(x)?'<span class="wr-time">'+rtFmt(rtTime(x))+'</span>':'<span class="wr-time wr-notime">+ time</span>')+'<span class="wr-en">'+esc(x.n)+'</span></button><button class="mini" data-act="rtmv" data-d="'+d+'" data-i="'+i+'" data-m="-1" aria-label="move up"'+(i===0?' disabled':'')+'>↑</button><button class="mini" data-act="rtmv" data-d="'+d+'" data-i="'+i+'" data-m="1" aria-label="move down"'+(i===L.length-1?' disabled':'')+'>↓</button><button class="mini'+(state.rtDel===x.id?' del-on':'')+'" data-act="rtdel" data-d="'+d+'" data-id="'+x.id+'">'+(state.rtDel===x.id?'tap to delete':'✕')+'</button></div>'+(state.rtCatOpen===x.id?'<div class="wr-pick">'+RT_CATS.map(c=>'<button class="chip'+(rtCat(x)===c[0]?' on':'')+'" data-act="rtsetcat" data-d="'+d+'" data-id="'+x.id+'" data-c="'+c[0]+'"><i style="color:'+c[1]+';font-style:normal">✶</i> '+c[0]+'</button>').join('')+'</div>':'')).join('');
+      h+='<form class="addrow rt-form" id="rtadd-'+d+'" data-d="'+d+'"><input type="time" class="pill-in wr-tin" aria-label="time for new item"><input class="pill-in wr-nin" placeholder="add to '+FULLDOW[d].toLowerCase()+'" autocomplete="off" aria-label="add to '+FULLDOW[d].toLowerCase()+'"><button type="submit" class="chip on">add</button></form>';
     }
     h+='</div>'});
   return h+'</div>';
@@ -1058,8 +1072,8 @@ window.addEventListener('online',()=>{if(user)sync()});
 render();
 
 document.addEventListener('submit',async e=>{
-  if(e.target.id==='rtren-form'){e.preventDefault();const v=document.getElementById('rtren-in').value.trim(),d=e.target.dataset.d,id=e.target.dataset.id;state.rtRen=null;if(v)routineEdit(r=>{const q=(r[d]||[]).find(x=>x.id===id);if(q)q.n=v});else render();return}
-  if(e.target.id&&e.target.id.startsWith('rtadd-')){e.preventDefault();const d=e.target.dataset.d,inp=e.target.querySelector('input'),v=inp.value.trim();if(!v)return;routineEdit(r=>{(r[d]=r[d]||[]).push({id:'r'+Date.now().toString(36),n:v})});setTimeout(()=>{const i=document.querySelector('#rtadd-'+d+' input');if(i)i.focus()},0);return}
+  if(e.target.id==='rtren-form'){e.preventDefault();const v=document.getElementById('rtren-in').value.trim(),tv=document.getElementById('rtren-t').value,d=e.target.dataset.d,id=e.target.dataset.id;state.rtRen=null;if(v)routineEdit(r=>{const q=(r[d]||[]).find(x=>x.id===id);if(q){q.n=v;q.t=tv}});else render();return}
+  if(e.target.id&&e.target.id.startsWith('rtadd-')){e.preventDefault();const d=e.target.dataset.d,inp=e.target.querySelector('.wr-nin'),tv=e.target.querySelector('.wr-tin').value,v=inp.value.trim();if(!v)return;routineEdit(r=>{(r[d]=r[d]||[]).push({id:'r'+Date.now().toString(36),n:v,t:tv})});setTimeout(()=>{const i=document.querySelector('#rtadd-'+d+' .wr-nin');if(i)i.focus()},0);return}
   if(e.target.id==='skren-form'){e.preventDefault();const v=document.getElementById('skren-in').value.trim();if(v){const L=skListRef(state.skList||'am'),q=L.find(z=>z.id===e.target.dataset.k);if(q){q.n=v;saveCfg()}}state.skRen=null;render();return}
   if(e.target.id==='sk-add'){e.preventDefault();const el=document.getElementById('sk-new'),v=el.value.trim();if(v){skListRef(state.skList||'am').push({id:'s'+Date.now().toString(36),n:v});saveCfg();render();setTimeout(()=>{const i=document.getElementById('sk-new');if(i)i.focus()},0)}return}
   if(e.target.id==='ren-form'){e.preventDefault();const k=e.target.dataset.k,sec=e.target.dataset.sec,v=document.getElementById('ren-in').value.trim().toLowerCase();if(v){const c=cfg();const ci=c.custom[sec].findIndex(x=>x.k===k);if(ci>=0)c.custom[sec][ci].label=v;else{c.labels=c.labels||{};c.labels[k]=v}state.cfg=c;saveCfg()}state.renKey=null;render();return}
