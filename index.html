@@ -356,6 +356,12 @@ nav.tabs{background:#EEF1F4!important}
 .wr-list li::before,.wr-list li::after{content:none}
 .wr-row .mini{margin-left:10px}
 .wr-row .mini[disabled]{opacity:.3}
+.wr-legend{display:flex;flex-wrap:wrap;gap:6px 14px;padding:2px 0 14px;border-bottom:1px solid var(--line);margin-bottom:6px}
+.wr-legend span{font-size:13px;color:var(--muted);display:inline-flex;align-items:center;gap:5px}
+.wr-legend i{font-style:normal;font-size:18px;line-height:1}
+.wr-star{font-size:1.3em;line-height:1;margin-right:8px;vertical-align:-1px}
+.wr-dot{font-size:22px;width:28px;flex-shrink:0;text-align:left}
+.wr-pick{display:flex;flex-wrap:wrap;gap:6px;padding:4px 0 12px 28px;border-bottom:1px solid var(--line)}
 </style>
 </head>
 <body>
@@ -458,7 +464,7 @@ function weekStats(mon){
 }
 
 function setDay(d,fn){const x=clone(state.days[d]);x.checks=x.checks||{};fn(x);x.date=d;state.days[d]=x;lsSet('lol.days',state.days);queueSave('days',d,x,pendingDays)}
-const APP_VERSION='2026-12-01-2';
+const APP_VERSION='2026-12-01-3';
 async function checkForUpdate(){
   try{
     const r=await fetch('version.json?t='+Date.now(),{cache:'no-store'});if(!r.ok)return;
@@ -921,18 +927,28 @@ function showedUpSection(d){const r=day(d).arc||{};
   return '<section class="sec"><div class="sec-h"><div class="sec-t">today I showed up</div></div><textarea class="wa-note" id="wa-note" rows="2" placeholder="one thing I followed through on…">'+esc(r.note||'')+'</textarea></section>';}
 const ROUTINE_START={"1": [{"id": "r1_0", "n": "heated pilates"}, {"id": "r1_1", "n": "wash + blow out hair"}, {"id": "r1_2", "n": "self-tan"}, {"id": "r1_3", "n": "plan class schedule + find new music"}, {"id": "r1_4", "n": "family worship"}], "2": [{"id": "r2_0", "n": "teach \u00b7 cape coral"}, {"id": "r2_1", "n": "workout after teaching"}, {"id": "r2_2", "n": "personal study"}, {"id": "r2_3", "n": "vinted orders"}], "3": [{"id": "r3_0", "n": "workout"}, {"id": "r3_1", "n": "study for the meeting"}], "4": [{"id": "r4_0", "n": "teach \u00b7 estero"}, {"id": "r4_1", "n": "meeting"}], "5": [{"id": "r5_0", "n": "workout before teaching"}, {"id": "r5_1", "n": "teach \u00b7 cape coral (recovery 35 at 11)"}, {"id": "r5_2", "n": "study the watchtower"}], "6": [{"id": "r6_0", "n": "service"}], "0": [{"id": "r0_0", "n": "meeting"}]};
 const RT_ORDER=[1,2,3,4,5,6,0];
+const RT_CATS=[['spiritual','#8E7FAF'],['work','#5F7E9E'],['fitness','#7E9C83'],['self care','#C48E8E'],['personal','#BE9A6C']];
+function rtCatColor(c){const f=RT_CATS.find(x=>x[0]===c);return f?f[1]:'#AEB8C4'}
+function rtGuess(n){n=(n||'').toLowerCase();
+  if(/worship|study|meeting|watchtower|service|prayer|pray|scripture|bible|ministry/.test(n))return 'spiritual';
+  if(/pilates|workout|gym|steps|walk|run|lift|yoga|sculpt|headstand|stretch/.test(n))return 'fitness';
+  if(/teach|class|schedule|music|vinted|order|email|client|tandem|royal|content|post|edit|invoice|work/.test(n))return 'work';
+  if(/hair|tan|skin|nail|mask|lash|brow|bath|shower|makeup|facial|gua sha|blow/.test(n))return 'self care';
+  return 'personal'}
+function rtCat(x){return x.cat===undefined?rtGuess(x.n):x.cat}
 function routine(){const c=cfg();return c.routine||ROUTINE_START}
 function routineEdit(fn){const c=cfg(),r=JSON.parse(JSON.stringify(c.routine||ROUTINE_START));fn(r);c.routine=r;state.cfg=c;saveCfg();render()}
 function renderRoutine(){
   const r=routine(),ed=!!state.rtEdit,td=parse(todayIso()).getDay();
   let h='<div class="setbar"><button class="today-link" data-act="closeset">‹ back</button><div class="sec-t">weekly routine</div><button class="today-link" data-act="rtedit">'+(ed?'done':'edit')+'</button></div>';
+  h+='<div class="wr-legend">'+RT_CATS.map(c=>'<span><i style="color:'+c[1]+'">✶</i>'+c[0]+'</span>').join('')+'</div>';
   h+='<div class="wr">';
   RT_ORDER.forEach(d=>{const L=r[d]||[];
     h+='<div class="wr-day'+(d===td?' wr-today':'')+'"><div class="wr-h"><span class="wr-name">'+FULLDOW[d].toLowerCase()+'</span>'+(d===td?'<span class="caps">today</span>':'')+'</div>';
-    if(!ed){h+=L.length?'<ul class="wr-list">'+L.map(x=>'<li><span class="wa-star">✶</span>'+esc(x.n)+'</li>').join('')+'</ul>':'<div class="sub">nothing yet</div>';}
+    if(!ed){h+=L.length?'<ul class="wr-list">'+L.map(x=>'<li><span class="wr-star" style="color:'+rtCatColor(rtCat(x))+'">✶</span>'+esc(x.n)+'</li>').join('')+'</ul>':'<div class="sub">nothing yet</div>';}
     else{
       h+=L.map((x,i)=>state.rtRen===x.id?'<form class="row ren rt-form" id="rtren-form" data-d="'+d+'" data-id="'+x.id+'"><input id="rtren-in" class="pill-in" value="'+esc(x.n)+'" autocomplete="off" aria-label="rename"><button type="submit" class="chip on">save</button></form>'
-        :'<div class="row wr-row"><button class="lbl" style="flex:1;text-align:left" data-act="rtren" data-id="'+x.id+'">'+esc(x.n)+'</button><button class="mini" data-act="rtmv" data-d="'+d+'" data-i="'+i+'" data-m="-1" aria-label="move up"'+(i===0?' disabled':'')+'>↑</button><button class="mini" data-act="rtmv" data-d="'+d+'" data-i="'+i+'" data-m="1" aria-label="move down"'+(i===L.length-1?' disabled':'')+'>↓</button><button class="mini'+(state.rtDel===x.id?' del-on':'')+'" data-act="rtdel" data-d="'+d+'" data-id="'+x.id+'">'+(state.rtDel===x.id?'tap to delete':'✕')+'</button></div>').join('');
+        :'<div class="row wr-row"><button class="wr-dot" data-act="rtcat" data-id="'+x.id+'" aria-label="category: '+rtCat(x)+'" style="color:'+rtCatColor(rtCat(x))+'">✶</button><button class="lbl" style="flex:1;text-align:left" data-act="rtren" data-id="'+x.id+'">'+esc(x.n)+'</button><button class="mini" data-act="rtmv" data-d="'+d+'" data-i="'+i+'" data-m="-1" aria-label="move up"'+(i===0?' disabled':'')+'>↑</button><button class="mini" data-act="rtmv" data-d="'+d+'" data-i="'+i+'" data-m="1" aria-label="move down"'+(i===L.length-1?' disabled':'')+'>↓</button><button class="mini'+(state.rtDel===x.id?' del-on':'')+'" data-act="rtdel" data-d="'+d+'" data-id="'+x.id+'">'+(state.rtDel===x.id?'tap to delete':'✕')+'</button></div>'+(state.rtCatOpen===x.id?'<div class="wr-pick">'+RT_CATS.map(c=>'<button class="chip'+(rtCat(x)===c[0]?' on':'')+'" data-act="rtsetcat" data-d="'+d+'" data-id="'+x.id+'" data-c="'+c[0]+'"><i style="color:'+c[1]+';font-style:normal">✶</i> '+c[0]+'</button>').join('')+'</div>':'')).join('');
       h+='<form class="addrow rt-form" id="rtadd-'+d+'" data-d="'+d+'"><input class="pill-in" placeholder="add to '+FULLDOW[d].toLowerCase()+'" autocomplete="off" aria-label="add to '+FULLDOW[d].toLowerCase()+'"><button type="submit" class="chip on">add</button></form>';
     }
     h+='</div>'});
@@ -1007,7 +1023,9 @@ document.addEventListener('click',e=>{
   else if(a==='signout'){if(sb)sb.auth.signOut();user=null;state.tab='today';state.days={};state.weeks={};lsSet('lol.days',{});lsSet('lol.weeks',{});}
   else if(a==='settings'){state.renKey=null;state.skRen=null;state.skDel=null;state.delKey=null;state.delW=null;state.wN=10;state.prevTab=state.tab==='settings'?state.prevTab:state.tab;state.tab='settings';state.clearState=null;state.resetState=null;window.scrollTo(0,0)}
   else if(a==='routine'){state.rtEdit=false;state.rtRen=null;state.rtDel=null;state.prevTab=state.tab;state.tab='routine';window.scrollTo(0,0)}
-  else if(a==='rtedit'){state.rtEdit=!state.rtEdit;state.rtRen=null;state.rtDel=null}
+  else if(a==='rtcat'){state.rtCatOpen=state.rtCatOpen===b.dataset.id?null:b.dataset.id;state.rtDel=null}
+  else if(a==='rtsetcat'){const d=b.dataset.d,id=b.dataset.id,c=b.dataset.c;state.rtCatOpen=null;routineEdit(r=>{const q=(r[d]||[]).find(x=>x.id===id);if(q)q.cat=c});return}
+  else if(a==='rtedit'){state.rtCatOpen=null;state.rtEdit=!state.rtEdit;state.rtRen=null;state.rtDel=null}
   else if(a==='rtren'){state.rtRen=b.dataset.id;state.rtDel=null;render();setTimeout(()=>{const i=document.getElementById('rtren-in');if(i){i.focus();i.select()}},0);return}
   else if(a==='rtmv'){const d=b.dataset.d,i=+b.dataset.i,m=+b.dataset.m;routineEdit(r=>{const L=r[d]||[],j=i+m;if(j<0||j>=L.length)return;[L[i],L[j]]=[L[j],L[i]]});return}
   else if(a==='rtdel'){const id=b.dataset.id,d=b.dataset.d;if(state.rtDel!==id){state.rtDel=id}else{state.rtDel=null;routineEdit(r=>{r[d]=(r[d]||[]).filter(x=>x.id!==id)});return}}
