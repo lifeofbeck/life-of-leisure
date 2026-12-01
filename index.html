@@ -344,6 +344,18 @@ nav.tabs{background:#EEF1F4!important}
 .cday.hab-hit .n{background:#2B3445;color:#fff}
 .cday.hab-miss:not(.future) .n{color:var(--muted)}
 .hab-sum{display:flex;justify-content:space-between;align-items:baseline;padding:12px 2px 0;border-top:1px solid var(--line);margin-top:8px}
+.rt-btn{display:flex;justify-content:space-between;align-items:center;width:100%;margin-top:-12px;padding:14px 18px;border:1px solid #2B3445;background:#fff;font-family:'Playfair Display',serif;font-style:italic;font-size:19px;color:#2B3445}
+.rt{display:flex;flex-direction:column;width:100%;align-self:stretch;text-align:left}
+.rt-day{width:100%;padding:18px 0 20px;border-bottom:1.5px solid #2B3445}
+.rt-day:first-child{padding-top:4px}
+.rt-h{display:flex;justify-content:space-between;align-items:baseline;margin-bottom:10px}
+.rt-name{font-family:'Bodoni Moda',serif;font-style:italic;font-weight:500;font-size:20px;color:#2B3445}
+.rt-today .rt-name{text-decoration:underline;text-decoration-thickness:1px;text-underline-offset:5px}
+.rt-list{list-style:none;margin:0;padding:0;display:flex;flex-direction:column;gap:9px}
+.rt-list li{font-size:16px;color:var(--ink);display:block;text-align:left;width:100%}
+.rt-list li::before,.rt-list li::after{content:none}
+.rt-row .mini{margin-left:10px}
+.rt-row .mini[disabled]{opacity:.3}
 </style>
 </head>
 <body>
@@ -446,7 +458,7 @@ function weekStats(mon){
 }
 
 function setDay(d,fn){const x=clone(state.days[d]);x.checks=x.checks||{};fn(x);x.date=d;state.days[d]=x;lsSet('lol.days',state.days);queueSave('days',d,x,pendingDays)}
-const APP_VERSION='2026-11-30-13';
+const APP_VERSION='2026-12-01-1';
 async function checkForUpdate(){
   try{
     const r=await fetch('version.json?t='+Date.now(),{cache:'no-store'});if(!r.ok)return;
@@ -907,10 +919,30 @@ function fiveSection(d){
 }
 function showedUpSection(d){const r=day(d).arc||{};
   return '<section class="sec"><div class="sec-h"><div class="sec-t">today I showed up</div></div><textarea class="wa-note" id="wa-note" rows="2" placeholder="one thing I followed through on…">'+esc(r.note||'')+'</textarea></section>';}
+const ROUTINE_START={"1": [{"id": "r1_0", "n": "heated pilates"}, {"id": "r1_1", "n": "wash + blow out hair"}, {"id": "r1_2", "n": "self-tan"}, {"id": "r1_3", "n": "plan class schedule + find new music"}, {"id": "r1_4", "n": "family worship"}], "2": [{"id": "r2_0", "n": "teach \u00b7 cape coral"}, {"id": "r2_1", "n": "workout after teaching"}, {"id": "r2_2", "n": "personal study"}, {"id": "r2_3", "n": "vinted orders"}], "3": [{"id": "r3_0", "n": "workout"}, {"id": "r3_1", "n": "study for the meeting"}], "4": [{"id": "r4_0", "n": "teach \u00b7 estero"}, {"id": "r4_1", "n": "meeting"}], "5": [{"id": "r5_0", "n": "workout before teaching"}, {"id": "r5_1", "n": "teach \u00b7 cape coral (recovery 35 at 11)"}, {"id": "r5_2", "n": "study the watchtower"}], "6": [{"id": "r6_0", "n": "service"}], "0": [{"id": "r0_0", "n": "meeting"}]};
+const RT_ORDER=[1,2,3,4,5,6,0];
+function routine(){const c=cfg();return c.routine||ROUTINE_START}
+function routineEdit(fn){const c=cfg(),r=JSON.parse(JSON.stringify(c.routine||ROUTINE_START));fn(r);c.routine=r;state.cfg=c;saveCfg();render()}
+function renderRoutine(){
+  const r=routine(),ed=!!state.rtEdit,td=parse(todayIso()).getDay();
+  let h='<div class="setbar"><button class="today-link" data-act="closeset">‹ back</button><div class="sec-t">weekly routine</div><button class="today-link" data-act="rtedit">'+(ed?'done':'edit')+'</button></div>';
+  h+='<div class="rt">';
+  RT_ORDER.forEach(d=>{const L=r[d]||[];
+    h+='<div class="rt-day'+(d===td?' rt-today':'')+'"><div class="rt-h"><span class="rt-name">'+FULLDOW[d].toLowerCase()+'</span>'+(d===td?'<span class="caps">today</span>':'')+'</div>';
+    if(!ed){h+=L.length?'<ul class="rt-list">'+L.map(x=>'<li><span class="wa-star">✶</span>'+esc(x.n)+'</li>').join('')+'</ul>':'<div class="sub">nothing yet</div>';}
+    else{
+      h+=L.map((x,i)=>state.rtRen===x.id?'<form class="row ren rt-form" id="rtren-form" data-d="'+d+'" data-id="'+x.id+'"><input id="rtren-in" class="pill-in" value="'+esc(x.n)+'" autocomplete="off" aria-label="rename"><button type="submit" class="chip on">save</button></form>'
+        :'<div class="row rt-row"><button class="lbl" style="flex:1;text-align:left" data-act="rtren" data-id="'+x.id+'">'+esc(x.n)+'</button><button class="mini" data-act="rtmv" data-d="'+d+'" data-i="'+i+'" data-m="-1" aria-label="move up"'+(i===0?' disabled':'')+'>↑</button><button class="mini" data-act="rtmv" data-d="'+d+'" data-i="'+i+'" data-m="1" aria-label="move down"'+(i===L.length-1?' disabled':'')+'>↓</button><button class="mini'+(state.rtDel===x.id?' del-on':'')+'" data-act="rtdel" data-d="'+d+'" data-id="'+x.id+'">'+(state.rtDel===x.id?'tap to delete':'✕')+'</button></div>').join('');
+      h+='<form class="addrow rt-form" id="rtadd-'+d+'" data-d="'+d+'"><input class="pill-in" placeholder="add to '+FULLDOW[d].toLowerCase()+'" autocomplete="off" aria-label="add to '+FULLDOW[d].toLowerCase()+'"><button type="submit" class="chip on">add</button></form>';
+    }
+    h+='</div>'});
+  return h+'</div>';
+}
 function renderArc(){
   const t=todayIso();
   let h='<div class="wa-pg"><div class="wa-hero"><div class="wa-imgs"><img src="img/arc1.jpg" alt=""><img src="img/arc2.jpg" alt=""><img src="img/arc3.jpg" alt=""></div><div class="wa-script">the winter arc</div></div>';
   h+='<div class="wa-tick"><span>if nothing changes, nothing changes</span></div>';
+  h+='<button class="rt-btn" data-act="routine"><span>weekly routine</span><span aria-hidden="true">→</span></button>';
   const mon=mondayOf(t);
   const wd=[0,1,2,3,4].map(i=>add(mon,i)),kept=wd.filter(d=>d<=t&&waN(d)>=4).length;
   h+='<section class="sec"><div class="sec-h"><div class="sec-t">this week</div><div class="caps">'+kept+' of 5</div></div><div class="wa-days">';
@@ -937,8 +969,8 @@ function render(){if(state.tab!=='history')state.habPick='';
   const app=document.getElementById('app'),tabsEl=document.querySelector('nav.tabs');
   if(authChecked&&!user){tabsEl.hidden=true;app.innerHTML=renderLogin();return}
   tabsEl.hidden=false;
-  const body=state.tab==='settings'?renderSettings():state.tab==='week'?renderWeek():state.tab==='history'?renderHistory():state.tab==='food'?renderArc():state.tab==='body'?renderBody():renderToday();
-  app.innerHTML=(state.tab==='food'?'':header())+body+'<div class="foot"><span id="sync">'+syncText()+'</span></div>';
+  const body=state.tab==='routine'?renderRoutine():state.tab==='settings'?renderSettings():state.tab==='week'?renderWeek():state.tab==='history'?renderHistory():state.tab==='food'?renderArc():state.tab==='body'?renderBody():renderToday();
+  app.innerHTML=(state.tab==='food'||state.tab==='routine'?'':header())+body+'<div class="foot"><span id="sync">'+syncText()+'</span></div>';
   document.querySelectorAll('.meal-in').forEach(grow);
   document.getElementById('tabs').innerHTML=[['today','today'],['food','arc'],['body','body'],['week','week'],['history','history']].map(t=>'<button class="'+(state.tab===t[0]?'on':'')+'" data-act="tab" data-t="'+t[0]+'" aria-current="'+(state.tab===t[0]?'page':'false')+'"><span class="it">'+t[1]+'</span></button>').join('');
 }
@@ -974,6 +1006,11 @@ document.addEventListener('click',e=>{
   else if(a==='open'){state.date=b.dataset.date;state.tab=b.dataset.to||'today';window.scrollTo(0,0)}
   else if(a==='signout'){if(sb)sb.auth.signOut();user=null;state.tab='today';state.days={};state.weeks={};lsSet('lol.days',{});lsSet('lol.weeks',{});}
   else if(a==='settings'){state.renKey=null;state.skRen=null;state.skDel=null;state.delKey=null;state.delW=null;state.wN=10;state.prevTab=state.tab==='settings'?state.prevTab:state.tab;state.tab='settings';state.clearState=null;state.resetState=null;window.scrollTo(0,0)}
+  else if(a==='routine'){state.rtEdit=false;state.rtRen=null;state.rtDel=null;state.prevTab=state.tab;state.tab='routine';window.scrollTo(0,0)}
+  else if(a==='rtedit'){state.rtEdit=!state.rtEdit;state.rtRen=null;state.rtDel=null}
+  else if(a==='rtren'){state.rtRen=b.dataset.id;state.rtDel=null;render();setTimeout(()=>{const i=document.getElementById('rtren-in');if(i){i.focus();i.select()}},0);return}
+  else if(a==='rtmv'){const d=b.dataset.d,i=+b.dataset.i,m=+b.dataset.m;routineEdit(r=>{const L=r[d]||[],j=i+m;if(j<0||j>=L.length)return;[L[i],L[j]]=[L[j],L[i]]});return}
+  else if(a==='rtdel'){const id=b.dataset.id,d=b.dataset.d;if(state.rtDel!==id){state.rtDel=id}else{state.rtDel=null;routineEdit(r=>{r[d]=(r[d]||[]).filter(x=>x.id!==id)});return}}
   else if(a==='closeset'){state.tab=state.prevTab||'today';window.scrollTo(0,0)}
   else if(a==='delhabit'){const k=b.dataset.k,sec=b.dataset.sec;if(state.delKey!==k){state.delKey=k}else{const c=cfg();const ci=c.custom[sec].findIndex(x=>x.k===k);if(ci>=0){c.custom[sec].splice(ci,1);c.hidden=c.hidden.filter(x=>x!==k)}else{c.deleted=c.deleted||[];if(!c.deleted.includes(k))c.deleted.push(k)}state.delKey=null;state.cfg=c;saveCfg()}}
   else if(a==='delweight'){const d=b.dataset.date;if(state.delW!==d){state.delW=d}else{state.delW=null;setDay(d,x=>{delete x.weight})}}
@@ -1003,6 +1040,8 @@ window.addEventListener('online',()=>{if(user)sync()});
 render();
 
 document.addEventListener('submit',async e=>{
+  if(e.target.id==='rtren-form'){e.preventDefault();const v=document.getElementById('rtren-in').value.trim(),d=e.target.dataset.d,id=e.target.dataset.id;state.rtRen=null;if(v)routineEdit(r=>{const q=(r[d]||[]).find(x=>x.id===id);if(q)q.n=v});else render();return}
+  if(e.target.id&&e.target.id.startsWith('rtadd-')){e.preventDefault();const d=e.target.dataset.d,inp=e.target.querySelector('input'),v=inp.value.trim();if(!v)return;routineEdit(r=>{(r[d]=r[d]||[]).push({id:'r'+Date.now().toString(36),n:v})});setTimeout(()=>{const i=document.querySelector('#rtadd-'+d+' input');if(i)i.focus()},0);return}
   if(e.target.id==='skren-form'){e.preventDefault();const v=document.getElementById('skren-in').value.trim();if(v){const L=skListRef(state.skList||'am'),q=L.find(z=>z.id===e.target.dataset.k);if(q){q.n=v;saveCfg()}}state.skRen=null;render();return}
   if(e.target.id==='sk-add'){e.preventDefault();const el=document.getElementById('sk-new'),v=el.value.trim();if(v){skListRef(state.skList||'am').push({id:'s'+Date.now().toString(36),n:v});saveCfg();render();setTimeout(()=>{const i=document.getElementById('sk-new');if(i)i.focus()},0)}return}
   if(e.target.id==='ren-form'){e.preventDefault();const k=e.target.dataset.k,sec=e.target.dataset.sec,v=document.getElementById('ren-in').value.trim().toLowerCase();if(v){const c=cfg();const ci=c.custom[sec].findIndex(x=>x.k===k);if(ci>=0)c.custom[sec][ci].label=v;else{c.labels=c.labels||{};c.labels[k]=v}state.cfg=c;saveCfg()}state.renKey=null;render();return}
