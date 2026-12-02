@@ -372,6 +372,8 @@ nav.tabs{background:#EEF1F4!important}
 .today-link{color:#2B3445!important}
 .wr-elbl{flex:1;display:flex;align-items:baseline;text-align:left;min-width:0}
 .wr-en{flex:1;min-width:0}
+.wr-sub{font-size:11px;letter-spacing:.2em;text-transform:uppercase;color:#8A6A52;margin:4px 0 8px}
+.wr-list+.wr-sub{margin-top:16px}
 </style>
 </head>
 <body>
@@ -474,7 +476,7 @@ function weekStats(mon){
 }
 
 function setDay(d,fn){const x=clone(state.days[d]);x.checks=x.checks||{};fn(x);x.date=d;state.days[d]=x;lsSet('lol.days',state.days);queueSave('days',d,x,pendingDays)}
-const APP_VERSION='2026-12-01-5';
+const APP_VERSION='2026-12-01-6';
 async function checkForUpdate(){
   try{
     const r=await fetch('version.json?t='+Date.now(),{cache:'no-store'});if(!r.ok)return;
@@ -946,7 +948,7 @@ function rtGuess(n){n=(n||'').toLowerCase();
   if(/hair|tan|skin|nail|mask|lash|brow|bath|shower|makeup|facial|gua sha|blow/.test(n))return 'self care';
   return 'personal'}
 function rtCat(x){return x.cat===undefined?rtGuess(x.n):x.cat}
-const RT_TDEF={r1_0:'11:00',r2_0:'06:00',r2_1:'09:00',r4_0:'07:00',r5_0:'09:00',r5_1:'10:00'};
+const RT_TDEF={r2_0:'06:00',r4_0:'07:00',r5_0:'09:00',r5_1:'10:00'};
 function rtTime(x){return x.t!==undefined?x.t:(RT_TDEF[x.id]||'')}
 function rtFmt(t){if(!t)return '';const[h,m]=t.split(':').map(Number);const ap=h<12?'am':'pm',hh=h%12||12;return hh+(m?':'+String(m).padStart(2,'0'):'')+ap}
 function routine(){const c=cfg();return c.routine||ROUTINE_START}
@@ -958,7 +960,7 @@ function renderRoutine(){
   h+='<div class="wr">';
   RT_ORDER.forEach(d=>{const L=r[d]||[];
     h+='<div class="wr-day'+(d===td?' wr-today':'')+'"><div class="wr-h"><span class="wr-name">'+FULLDOW[d].toLowerCase()+'</span>'+(d===td?'<span class="caps">today</span>':'')+'</div>';
-    if(!ed){h+=L.length?'<ul class="wr-list">'+L.map(x=>'<li><span class="wr-time">'+rtFmt(rtTime(x))+'</span><span class="wr-star" style="color:'+rtCatColor(rtCat(x))+'">✶</span>'+esc(x.n)+'</li>').join('')+'</ul>':'<div class="sub">nothing yet</div>';}
+    if(!ed){const li=(x,tm)=>'<li>'+(tm?'<span class="wr-time">'+rtFmt(rtTime(x))+'</span>':'')+'<span class="wr-star" style="color:'+rtCatColor(rtCat(x))+'">✶</span>'+esc(x.n)+'</li>';const S=L.filter(x=>rtTime(x)).sort((a,b)=>rtTime(a).localeCompare(rtTime(b))),F=L.filter(x=>!rtTime(x));if(!L.length)h+='<div class="sub">nothing yet</div>';if(S.length)h+='<div class="wr-sub">set</div><ul class="wr-list">'+S.map(x=>li(x,1)).join('')+'</ul>';if(F.length)h+='<div class="wr-sub">sometime today</div><ul class="wr-list">'+F.map(x=>li(x,0)).join('')+'</ul>';}
     else{
       h+=L.map((x,i)=>state.rtRen===x.id?'<form class="row ren rt-form" id="rtren-form" data-d="'+d+'" data-id="'+x.id+'"><input id="rtren-t" type="time" class="pill-in wr-tin" value="'+rtTime(x)+'" aria-label="time"><input id="rtren-in" class="pill-in" value="'+esc(x.n)+'" autocomplete="off" aria-label="rename"><button type="submit" class="chip on">save</button></form>'
         :'<div class="row wr-row"><button class="wr-dot" data-act="rtcat" data-id="'+x.id+'" aria-label="category: '+rtCat(x)+'" style="color:'+rtCatColor(rtCat(x))+'">✶</button><button class="lbl wr-elbl" data-act="rtren" data-id="'+x.id+'">'+(rtTime(x)?'<span class="wr-time">'+rtFmt(rtTime(x))+'</span>':'<span class="wr-time wr-notime">+ time</span>')+'<span class="wr-en">'+esc(x.n)+'</span></button><button class="mini" data-act="rtmv" data-d="'+d+'" data-i="'+i+'" data-m="-1" aria-label="move up"'+(i===0?' disabled':'')+'>↑</button><button class="mini" data-act="rtmv" data-d="'+d+'" data-i="'+i+'" data-m="1" aria-label="move down"'+(i===L.length-1?' disabled':'')+'>↓</button><button class="mini'+(state.rtDel===x.id?' del-on':'')+'" data-act="rtdel" data-d="'+d+'" data-id="'+x.id+'">'+(state.rtDel===x.id?'tap to delete':'✕')+'</button></div>'+(state.rtCatOpen===x.id?'<div class="wr-pick">'+RT_CATS.map(c=>'<button class="chip'+(rtCat(x)===c[0]?' on':'')+'" data-act="rtsetcat" data-d="'+d+'" data-id="'+x.id+'" data-c="'+c[0]+'"><i style="color:'+c[1]+';font-style:normal">✶</i> '+c[0]+'</button>').join('')+'</div>':'')).join('');
