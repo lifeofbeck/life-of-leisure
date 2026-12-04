@@ -23,8 +23,8 @@ self.addEventListener('push', e => {
   try { d = e.data ? e.data.json() : {}; } catch (_) { d = { title: 'sola', body: e.data ? e.data.text() : '' }; }
   e.waitUntil(self.registration.showNotification(d.title || 'sola ✶', {
     body: d.body || 'check in on sola.',
-    icon: 'sola-icon-192.png',
-    badge: 'sola-icon-192.png',
+    icon: 'sola-peace-192.png',
+    badge: 'sola-peace-192.png',
     data: { url: d.url || './' }
   }));
 });
