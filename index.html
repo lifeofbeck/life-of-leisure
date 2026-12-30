@@ -487,7 +487,7 @@ function weekStats(mon){
 }
 
 function setDay(d,fn){const x=clone(state.days[d]);x.checks=x.checks||{};fn(x);x.date=d;state.days[d]=x;lsSet('lol.days',state.days);queueSave('days',d,x,pendingDays)}
-const APP_VERSION='2026-12-30-2';
+const APP_VERSION='2026-12-30-3';
 async function checkForUpdate(){
   try{
     const r=await fetch('version.json?t='+Date.now(),{cache:'no-store'});if(!r.ok)return;
@@ -945,12 +945,12 @@ function rtFmt(t){if(!t)return '';const[h,m]=t.split(':').map(Number);const ap=h
 function routine(){const c=cfg();return c.routine||ROUTINE_START}
 function routineEdit(fn){const c=cfg(),r=JSON.parse(JSON.stringify(c.routine||ROUTINE_START));fn(r);c.routine=r;state.cfg=c;saveCfg();render()}
 function renderRoutine(){
-  const r=routine(),ed=!!state.rtEdit,td=parse(todayIso()).getDay();
+  const r=routine(),ed=!!state.rtEdit;
   let h='<div class="setbar"><div class="sec-t">weekly routines</div><button class="today-link" data-act="rtedit">'+(ed?'done':'edit')+'</button></div>';
   h+='<div class="wr-legend">'+[RT_CATS.slice(0,2),RT_CATS.slice(2)].map(g=>'<div class="wr-lrow">'+g.map(c=>'<span><i style="color:'+c[1]+'">✶</i>'+c[0]+'</span>').join('')+'</div>').join('')+'</div>';
   h+='<div class="wr">';
   RT_ORDER.forEach(d=>{const L=r[d]||[];
-    h+='<div class="wr-day'+(d===td?' wr-today':'')+'"><div class="wr-h"><span class="wr-name">'+FULLDOW[d].toLowerCase()+'</span>'+(d===td?'<span class="caps">today</span>':'')+'</div>';
+    h+='<div class="wr-day"><div class="wr-h"><span class="wr-name">'+FULLDOW[d].toLowerCase()+'</span></div>';
     if(!ed)h+=L.length?'<ul class="wr-list">'+L.map(x=>'<li><span class="wr-star" style="color:'+rtCatColor(rtCat(x))+'">✶</span><span class="wr-en">'+esc(x.n)+'</span>'+(rtTime(x)?'<span class="wr-at">'+rtFmt(rtTime(x))+'</span>':'')+'</li>').join('')+'</ul>':'<div class="sub">nothing yet</div>';
     else{
       h+=L.map((x,i)=>state.rtRen===x.id?'<form class="row ren rt-form" id="rtren-form" data-d="'+d+'" data-id="'+x.id+'"><input id="rtren-t" type="time" class="pill-in wr-tin" value="'+rtTime(x)+'" aria-label="time"><input id="rtren-in" class="pill-in" value="'+esc(x.n)+'" autocomplete="off" aria-label="rename"><button type="submit" class="chip on">save</button></form>'
