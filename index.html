@@ -377,6 +377,8 @@ html.boho nav.tabs .it{letter-spacing:.03em!important}
 html.boho .about-box{border-radius:0;margin:0 -8px;padding:22px 18px!important;background:#43213F!important}.ms-big{font-family:'Archivo Black',sans-serif;letter-spacing:-.04em}
 html.boho .wr-legend{flex-direction:column;gap:8px}.wr-lrow{display:flex;gap:18px}
 .cyc-grid{display:grid;grid-template-columns:1fr 1fr}
+.hob-grid{display:grid;grid-template-columns:repeat(3,minmax(0,1fr))}html.boho .hob-grid .chip{font-size:14px;padding:6px 4px;line-height:1.2}
+.spills{flex-wrap:nowrap;justify-content:space-between;gap:5px}.spills .spill{flex:1 1 auto;text-align:center;font-size:11px;padding:7px 4px}
 .quote,.foot{align-self:center;background:#A62A78;padding:6px 16px!important;border-radius:99px}.wk-more{font-style:normal!important}
 .row,.group,.rt,.sc,.wrow{border-color:#43213F2E!important}
 </style>
@@ -475,7 +477,7 @@ function weekStats(mon){
 }
 
 function setDay(d,fn){const x=clone(state.days[d]);x.checks=x.checks||{};fn(x);x.date=d;state.days[d]=x;lsSet('lol.days',state.days);queueSave('days',d,x,pendingDays)}
-const APP_VERSION='2026-12-29-3';
+const APP_VERSION='2026-12-29-4';
 async function checkForUpdate(){
   try{
     const r=await fetch('version.json?t='+Date.now(),{cache:'no-store'});if(!r.ok)return;
@@ -613,7 +615,7 @@ function renderToday(){
   h+='<section class="sec"><div class="sec-h"><div><div class="sec-t">also today</div></div></div>';
   h+='<div class="group"><div class="group-h"><span class="lbl">workouts</span><span class="sub">'+ws.fit+' this week</span></div><div class="chips">'+WORKOUTS.map(o=>chip('workout',o[0],o[1],w.includes(o[0]))).join('')+'</div></div>';
   {const HL=hobbyList();
-  h+='<div class="group"><div class="group-h"><span class="lbl">hobbies</span><span class="sub">'+ws.hobby+' this week</span></div><div class="chips">'+HL.map(o=>chip('hobby',o[0],o[1],hobbiesOf(x).includes(o[0]))).join('')+'</div></div></section>';}
+  h+='<div class="group"><div class="group-h"><span class="lbl">hobbies</span><span class="sub">'+ws.hobby+' this week</span></div><div class="chips hob-grid">'+HL.map(o=>chip('hobby',o[0],o[1],hobbiesOf(x).includes(o[0]))).join('')+'</div></div></section>';}
   const n=dayCount(d),T=dailyTotal();
   h+='<div class="quote">'+(posted(d)?'every box checked. good night.':n===0?'a blank page. begin.':(T-n)+' left today')+'</div>';
   return h;
