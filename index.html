@@ -374,7 +374,8 @@ html.boho nav.tabs .it{letter-spacing:.03em!important}
 .hm i,.hkey i{background:#C98B2C!important}.hm i.hp,.hkey i.hp{background:#7A2A86!important}
 .hab-pick{background:#FFFaf2!important}
 html.boho .about-box{border-radius:0;margin:0 -8px;padding:22px 18px!important;background:#56323F!important}.ms-big{font-family:'Archivo Black',sans-serif;letter-spacing:-.04em}
-html.boho .wr-legend{flex-direction:column;gap:8px}.wr-lrow{display:flex;gap:18px}
+html.boho .wr-legend{flex-direction:column;gap:8px}html.boho .wr-legend{align-items:center}.wr-lrow{display:flex;justify-content:center;gap:18px}
+.setbar .wr-edit{background:none;border:0;border-radius:0;min-width:0;padding:12px 0 12px 16px;font-size:14px;color:#7B5F6A!important}
 .cyc-grid{display:grid;grid-template-columns:1fr 1fr}
 .hob-grid{display:grid;grid-template-columns:repeat(3,minmax(0,1fr))}html.boho .hob-grid .chip{font-size:14px;padding:6px 4px;line-height:1.2}
 .spills{flex-wrap:nowrap;justify-content:space-between;gap:5px}.spills .spill{flex:1 1 auto;text-align:center;font-size:11px;padding:7px 4px}
@@ -487,7 +488,7 @@ function weekStats(mon){
 }
 
 function setDay(d,fn){const x=clone(state.days[d]);x.checks=x.checks||{};fn(x);x.date=d;state.days[d]=x;lsSet('lol.days',state.days);queueSave('days',d,x,pendingDays)}
-const APP_VERSION='2026-12-30-4';
+const APP_VERSION='2026-12-30-5';
 async function checkForUpdate(){
   try{
     const r=await fetch('version.json?t='+Date.now(),{cache:'no-store'});if(!r.ok)return;
@@ -945,7 +946,7 @@ function routine(){const c=cfg();return c.routine||ROUTINE_START}
 function routineEdit(fn){const c=cfg(),r=JSON.parse(JSON.stringify(c.routine||ROUTINE_START));fn(r);c.routine=r;state.cfg=c;saveCfg();render()}
 function renderRoutine(){
   const r=routine(),ed=!!state.rtEdit;
-  let h='<div class="setbar"><div class="sec-t">weekly routines</div><button class="today-link" data-act="rtedit">'+(ed?'done':'edit')+'</button></div>';
+  let h='<div class="setbar"><div class="sec-t">weekly routines</div><button class="today-link wr-edit" data-act="rtedit">'+(ed?'done':'edit')+'</button></div>';
   h+='<div class="wr-legend">'+[RT_CATS.slice(0,2),RT_CATS.slice(2)].map(g=>'<div class="wr-lrow">'+g.map(c=>'<span><i style="color:'+c[1]+'">✶</i>'+c[0]+'</span>').join('')+'</div>').join('')+'</div>';
   h+='<div class="wr">';
   RT_ORDER.forEach(d=>{const L=r[d]||[];
