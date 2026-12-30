@@ -362,7 +362,7 @@ html.boho .sec-t,html.boho .greet{font-size:31px;color:#43213F!important}.greet{
 .row.on .mark,.mark.on{background:radial-gradient(#F7B23F 0 28%,#E8502B 32%)!important;border-color:#E8502B!important}.mark svg{opacity:0!important}html.boho .chip.on{background:#A62A78!important;border-color:#A62A78!important;color:#fff!important}html.boho .chip{border-color:#8A6880}
 .tum-fill{fill:#EE5A2E!important}.tum-line{stroke:#43213F!important}nav.tabs{background:#43213F!important;border:0!important}nav.tabs .it{color:#D9B3CB!important}nav.tabs button.on .it{color:#FFD07A!important;border-color:#F7B23F!important}.quote,.foot{color:#FFF6E6!important}
 .wordmark{font-style:normal!important;font-size:41px!important;line-height:.9!important;letter-spacing:-.05em!important;width:240px;text-align:center;padding:5px 0 8px;text-shadow:none!important}
-header.top{padding:106px 16px 14px!important}header.top .caps{font-size:12px!important}
+header.top{padding:106px 16px 36px!important}header.top .caps{font-size:12px!important}
 .greet,.wr-name{font-style:normal!important}html.boho .greet{font-size:21px!important;letter-spacing:-.04em}
 html.boho .sec-t{font-size:30px!important;letter-spacing:-.05em!important}.setbar .sec-t{font-size:25px!important}.wr-name{font-size:25px!important;letter-spacing:-.05em}
 .sec-h{border-bottom-width:2px!important}html.boho .lbl{font-weight:500}
@@ -375,6 +375,8 @@ html.boho nav.tabs .it{letter-spacing:.03em!important}
 .hm i,.hkey i{background:#E8502B!important}.hm i.hp,.hkey i.hp{background:#7A2A86!important}
 .hab-pick{background:#FFFaf2!important}
 html.boho .about-box{border-radius:0;margin:0 -8px;padding:22px 18px!important;background:#43213F!important}.ms-big{font-family:'Archivo Black',sans-serif;letter-spacing:-.04em}
+html.boho .wr-legend{flex-direction:column;gap:8px}.wr-lrow{display:flex;gap:18px}
+.cyc-grid{display:grid;grid-template-columns:1fr 1fr}
 .quote,.foot{align-self:center;background:#A62A78;padding:6px 16px!important;border-radius:99px}.wk-more{font-style:normal!important}
 .row,.group,.rt,.sc,.wrow{border-color:#43213F2E!important}
 </style>
@@ -453,12 +455,6 @@ function dayCount(d){const c=dayChecks(d);return list('morning').filter(h=>c[h[0
 const posted=d=>dayCount(d)===dailyTotal();
 function seedOf(s){let h=0;for(const ch of s)h=(h*31+ch.charCodeAt(0))|0;return Math.abs(h)}
 
-function quarterInfo(s){
-  const mon=mondayOf(s),d=parse(mon),q=Math.floor(d.getMonth()/3)+1,qs=iso(new Date(d.getFullYear(),(q-1)*3,1)),qe=iso(new Date(d.getFullYear(),q*3,0));
-  let firstMon=mondayOf(qs);if(firstMon<qs)firstMon=add(firstMon,7);
-  const wks=(a,b)=>Math.round((parse(b)-parse(a))/864e5/7);
-  return{q,year:d.getFullYear(),wk:wks(firstMon,mon)+1,total:Math.floor((parse(qe)-parse(firstMon))/864e5/7)+1};
-}
 
 function weekStats(mon){
   const days=[...Array(7)].map((_,i)=>add(mon,i)),t=todayIso();
@@ -479,7 +475,7 @@ function weekStats(mon){
 }
 
 function setDay(d,fn){const x=clone(state.days[d]);x.checks=x.checks||{};fn(x);x.date=d;state.days[d]=x;lsSet('lol.days',state.days);queueSave('days',d,x,pendingDays)}
-const APP_VERSION='2026-12-29-2';
+const APP_VERSION='2026-12-29-3';
 async function checkForUpdate(){
   try{
     const r=await fetch('version.json?t='+Date.now(),{cache:'no-store'});if(!r.ok)return;
@@ -566,8 +562,7 @@ async function flushCfg(){
 /* ---------- render ---------- */
 const CHECK='<svg width="10" height="10" viewBox="0 0 10 10" aria-hidden="true"><path d="M2 5.3l2.1 2.1L8 2.8" stroke="#F7F3EC" stroke-width="1.5" fill="none" stroke-linecap="round" stroke-linejoin="round"/></svg>';
 function header(){
-  const qi=quarterInfo(state.tab==='week'?state.week:todayIso());
-  return '<header class="top"><button class="menubtn" data-act="settings" aria-label="menu"><svg width="22" height="14" viewBox="0 0 22 14" aria-hidden="true"><path d="M1 1h20M1 7h20M5 13h16" stroke="currentColor" stroke-width="1.4" stroke-linecap="round"/></svg></button><div class="caps">'+longDate(todayIso())+'</div><div class="wordmark">one day<br>at a time</div><div class="caps qline">q'+qi.q+' · week '+qi.wk+' of '+qi.total+'</div></header>';
+  return '<header class="top"><button class="menubtn" data-act="settings" aria-label="menu"><svg width="22" height="14" viewBox="0 0 22 14" aria-hidden="true"><path d="M1 1h20M1 7h20M5 13h16" stroke="currentColor" stroke-width="1.4" stroke-linecap="round"/></svg></button><div class="caps">'+longDate(todayIso())+'</div><div class="wordmark">one day<br>at a time</div></header>';
 }
 function greeting(){const h=new Date().getHours();return h<12?'good morning':h<17?'good afternoon':'good evening'}
 function habitRow(key,label,date,sub){
@@ -795,7 +790,7 @@ function hairLast(d){const ks=Object.keys(state.days).filter(k=>k<d&&state.days[
 function renderBody(){
   const d=state.date,x=day(d);
   let h=dayBar(d);
-  h+='<section class="sec"><div class="sec-h"><div><div class="sec-t">body</div><div class="caps sec-s">today’s log</div></div></div><div class="group"><div class="group-h"><span class="lbl">weight</span><span class="sub">lbs</span></div><input id="weight" class="note wt" type="text" inputmode="decimal" autocomplete="off" aria-label="weight in pounds" placeholder="" value="'+(x.weight!=null?esc(x.weight):'')+'"></div><div class="group"><div class="group-h"><span class="lbl">cycle</span><span class="sub">where you are</span></div><div class="chips">'+CYCLE.map(c=>chip('cycle',c[0],c[1],x.cycle===c[0])).join('')+'</div></div><div class="group"><div class="group-h"><span class="lbl">hair</span><span class="sub">'+hairLast(d)+'</span></div><div class="chips">'+chip('hair','wash','wash day',!!(x.hair&&x.hair.wash))+chip('hair','purple','purple shampoo',!!(x.hair&&x.hair.purple))+'</div></div></section>';
+  h+='<section class="sec"><div class="sec-h"><div><div class="sec-t">body</div><div class="caps sec-s">today’s log</div></div></div><div class="group"><div class="group-h"><span class="lbl">weight</span><span class="sub">lbs</span></div><input id="weight" class="note wt" type="text" inputmode="decimal" autocomplete="off" aria-label="weight in pounds" placeholder="" value="'+(x.weight!=null?esc(x.weight):'')+'"></div><div class="group"><div class="group-h"><span class="lbl">cycle</span><span class="sub">where you are</span></div><div class="chips cyc-grid">'+CYCLE.map(c=>chip('cycle',c[0],c[1],x.cycle===c[0])).join('')+'</div></div><div class="group"><div class="group-h"><span class="lbl">hair</span><span class="sub">'+hairLast(d)+'</span></div><div class="chips">'+chip('hair','wash','wash day',!!(x.hair&&x.hair.wash))+chip('hair','purple','purple shampoo',!!(x.hair&&x.hair.purple))+'</div></div></section>';
   const[y,m]=state.bmonth.split('-').map(Number),dim=new Date(y,m,0).getDate(),wd=monthDays(state.bmonth).filter(k=>day(k).weight!=null);
   const avgOf=ks=>ks.length?Math.round(ks.reduce((a,k)=>a+ +day(k).weight,0)/ks.length*10)/10:null;
   const pm=new Date(y,m-2,1),prev=monthDays(pm.getFullYear()+'-'+pad(pm.getMonth()+1)).filter(k=>day(k).weight!=null),pa=avgOf(prev);
@@ -811,8 +806,8 @@ function renderBody(){
     if(wl.length>5)h+='<button class="more" data-act="wall">'+(state.wAll===state.bmonth?'show less':'see all '+wl.length)+'</button>';}
   return h+'</section>';
 }
-const SKIN_DEFAULT={"am": [{"id": "a1", "n": "Rinse with water"}, {"id": "a2", "n": "Dr. Althea 345 moisturizer"}, {"id": "a3", "n": "Sunscreen"}], "pm": {"0": [{"id": "p0_1", "n": "Prequel oil cleanser"}, {"id": "p0_2", "n": "Calm + Restore cleanser"}, {"id": "p0_3", "n": "Dr. Althea 147 barrier cream"}], "1": [{"id": "p1_1", "n": "Prequel oil cleanser"}, {"id": "p1_2", "n": "Calm + Restore cleanser"}, {"id": "p1_3", "n": "Dr. Althea 147 barrier cream"}], "2": [{"id": "p2_1", "n": "Prequel oil cleanser"}, {"id": "p2_2", "n": "Calm + Restore cleanser"}, {"id": "p2_3", "n": "Dr. Althea 147 barrier cream"}, {"id": "p2_4", "n": "The Ordinary sulfur spot treatment"}], "3": [{"id": "p3_1", "n": "Prequel oil cleanser"}, {"id": "p3_2", "n": "Calm + Restore cleanser"}, {"id": "p3_3", "n": "Dr. Althea 147 barrier cream"}, {"id": "p3_4", "n": "The Ordinary sulfur spot treatment"}], "4": [{"id": "p4_1", "n": "Prequel oil cleanser"}, {"id": "p4_2", "n": "Calm + Restore cleanser"}, {"id": "p4_3", "n": "Dr. Althea 147 barrier cream"}], "5": [{"id": "p5_1", "n": "Prequel oil cleanser"}, {"id": "p5_2", "n": "Calm + Restore cleanser"}, {"id": "p5_3", "n": "Dr. Althea 147 barrier cream"}, {"id": "p5_4", "n": "The Ordinary sulfur spot treatment"}], "6": [{"id": "p6_1", "n": "Prequel oil cleanser"}, {"id": "p6_2", "n": "Calm + Restore cleanser"}, {"id": "p6_3", "n": "Dr. Althea 147 barrier cream"}, {"id": "p6_4", "n": "The Ordinary sulfur spot treatment"}]}, "note": "", "arch": []};
-const SKIN_PM_V2={"0": [{"id": "p0_1", "n": "Prequel oil cleanser"}, {"id": "p0_2", "n": "Calm + Restore cleanser"}, {"id": "p0_3", "n": "Dr. Althea 147 barrier cream"}], "1": [{"id": "p1_1", "n": "Prequel oil cleanser"}, {"id": "p1_2", "n": "Calm + Restore cleanser"}, {"id": "p1_3", "n": "Dr. Althea 147 barrier cream"}], "2": [{"id": "p2_1", "n": "Prequel oil cleanser"}, {"id": "p2_2", "n": "Calm + Restore cleanser"}, {"id": "p2_3", "n": "Dr. Althea 147 barrier cream"}, {"id": "p2_4", "n": "The Ordinary sulfur spot treatment"}], "3": [{"id": "p3_1", "n": "Prequel oil cleanser"}, {"id": "p3_2", "n": "Calm + Restore cleanser"}, {"id": "p3_3", "n": "Dr. Althea 147 barrier cream"}, {"id": "p3_4", "n": "The Ordinary sulfur spot treatment"}], "4": [{"id": "p4_1", "n": "Prequel oil cleanser"}, {"id": "p4_2", "n": "Calm + Restore cleanser"}, {"id": "p4_3", "n": "Dr. Althea 147 barrier cream"}], "5": [{"id": "p5_1", "n": "Prequel oil cleanser"}, {"id": "p5_2", "n": "Calm + Restore cleanser"}, {"id": "p5_3", "n": "Dr. Althea 147 barrier cream"}, {"id": "p5_4", "n": "The Ordinary sulfur spot treatment"}], "6": [{"id": "p6_1", "n": "Prequel oil cleanser"}, {"id": "p6_2", "n": "Calm + Restore cleanser"}, {"id": "p6_3", "n": "Dr. Althea 147 barrier cream"}, {"id": "p6_4", "n": "The Ordinary sulfur spot treatment"}]};
+const SKIN_DEFAULT={"am": [{"id": "a1", "n": "Rinse with water"}, {"id": "a2", "n": "Dr. Althea 345 moisturizer"}, {"id": "a3", "n": "Sunscreen"}], "pm": {"0": [{"id": "p0_1", "n": "Prequel oil cleanser"}, {"id": "p0_2", "n": "Calm + Restore cleanser"}, {"id": "p0_3", "n": "Dr. Althea 147 barrier cream"}], "1": [{"id": "p1_1", "n": "Prequel oil cleanser"}, {"id": "p1_2", "n": "Calm + Restore cleanser"}, {"id": "p1_3", "n": "Dr. Althea 147 barrier cream"}], "2": [{"id": "p2_1", "n": "Prequel oil cleanser"}, {"id": "p2_2", "n": "Calm + Restore cleanser"}, {"id": "p2_3", "n": "Dr. Althea 147 barrier cream"}, {"id": "p2_4", "n": "Sulfur spot treatment"}], "3": [{"id": "p3_1", "n": "Prequel oil cleanser"}, {"id": "p3_2", "n": "Calm + Restore cleanser"}, {"id": "p3_3", "n": "Dr. Althea 147 barrier cream"}, {"id": "p3_4", "n": "Sulfur spot treatment"}], "4": [{"id": "p4_1", "n": "Prequel oil cleanser"}, {"id": "p4_2", "n": "Calm + Restore cleanser"}, {"id": "p4_3", "n": "Dr. Althea 147 barrier cream"}], "5": [{"id": "p5_1", "n": "Prequel oil cleanser"}, {"id": "p5_2", "n": "Calm + Restore cleanser"}, {"id": "p5_3", "n": "Dr. Althea 147 barrier cream"}, {"id": "p5_4", "n": "Sulfur spot treatment"}], "6": [{"id": "p6_1", "n": "Prequel oil cleanser"}, {"id": "p6_2", "n": "Calm + Restore cleanser"}, {"id": "p6_3", "n": "Dr. Althea 147 barrier cream"}, {"id": "p6_4", "n": "Sulfur spot treatment"}]}, "note": "", "arch": []};
+const SKIN_PM_V2={"0": [{"id": "p0_1", "n": "Prequel oil cleanser"}, {"id": "p0_2", "n": "Calm + Restore cleanser"}, {"id": "p0_3", "n": "Dr. Althea 147 barrier cream"}], "1": [{"id": "p1_1", "n": "Prequel oil cleanser"}, {"id": "p1_2", "n": "Calm + Restore cleanser"}, {"id": "p1_3", "n": "Dr. Althea 147 barrier cream"}], "2": [{"id": "p2_1", "n": "Prequel oil cleanser"}, {"id": "p2_2", "n": "Calm + Restore cleanser"}, {"id": "p2_3", "n": "Dr. Althea 147 barrier cream"}, {"id": "p2_4", "n": "Sulfur spot treatment"}], "3": [{"id": "p3_1", "n": "Prequel oil cleanser"}, {"id": "p3_2", "n": "Calm + Restore cleanser"}, {"id": "p3_3", "n": "Dr. Althea 147 barrier cream"}, {"id": "p3_4", "n": "Sulfur spot treatment"}], "4": [{"id": "p4_1", "n": "Prequel oil cleanser"}, {"id": "p4_2", "n": "Calm + Restore cleanser"}, {"id": "p4_3", "n": "Dr. Althea 147 barrier cream"}], "5": [{"id": "p5_1", "n": "Prequel oil cleanser"}, {"id": "p5_2", "n": "Calm + Restore cleanser"}, {"id": "p5_3", "n": "Dr. Althea 147 barrier cream"}, {"id": "p5_4", "n": "Sulfur spot treatment"}], "6": [{"id": "p6_1", "n": "Prequel oil cleanser"}, {"id": "p6_2", "n": "Calm + Restore cleanser"}, {"id": "p6_3", "n": "Dr. Althea 147 barrier cream"}, {"id": "p6_4", "n": "Sulfur spot treatment"}]};
 function skin(){const c=cfg();if(!c.skin)c.skin=JSON.parse(JSON.stringify(SKIN_DEFAULT));const k=c.skin;k.arch=k.arch||[];
   if(!k.v){const M={'Dr. Leo':'Dr. Leo drying lotion','Dr. Althea 345':'Dr. Althea 345 moisturizer','BYOMA':'BYOMA oil cleanser'},fix=q=>{if(M[q.n])q.n=M[q.n]};k.am.forEach(fix);Object.values(k.pm).forEach(L=>L.forEach(fix));k.arch.forEach(fix);k.v=2}
   return k}
@@ -940,7 +935,7 @@ function routineEdit(fn){const c=cfg(),r=JSON.parse(JSON.stringify(c.routine||RO
 function renderRoutine(){
   const r=routine(),ed=!!state.rtEdit,td=parse(todayIso()).getDay();
   let h='<div class="setbar"><div class="sec-t">weekly routines</div><button class="today-link" data-act="rtedit">'+(ed?'done':'edit')+'</button></div>';
-  h+='<div class="wr-legend">'+RT_CATS.map(c=>'<span><i style="color:'+c[1]+'">✶</i>'+c[0]+'</span>').join('')+'</div>';
+  h+='<div class="wr-legend">'+[RT_CATS.slice(0,2),RT_CATS.slice(2)].map(g=>'<div class="wr-lrow">'+g.map(c=>'<span><i style="color:'+c[1]+'">✶</i>'+c[0]+'</span>').join('')+'</div>').join('')+'</div>';
   h+='<div class="wr">';
   RT_ORDER.forEach(d=>{const L=r[d]||[];
     h+='<div class="wr-day'+(d===td?' wr-today':'')+'"><div class="wr-h"><span class="wr-name">'+FULLDOW[d].toLowerCase()+'</span>'+(d===td?'<span class="caps">today</span>':'')+'</div>';
