@@ -5,7 +5,7 @@
   "scope": "./",
   "display": "standalone",
   "background_color": "#000000",
-  "theme_color": "#C9D1DA",
+  "theme_color": "#A62A78",
   "icons": [
     {
       "src": "sola-peace-192.png",
