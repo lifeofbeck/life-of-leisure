@@ -353,7 +353,7 @@ html.boho{--serif:'Archivo Black',serif!important;--sans:'Figtree',sans-serif!im
 .caps,html.boho .caps{text-transform:lowercase!important;letter-spacing:.02em!important;font-size:13px!important}
 header.top{background:url(img/sun.svg) center/cover no-repeat!important;border-bottom:0!important}header.top>*:not(.menubtn){position:relative;z-index:1}.topbar{background:transparent!important}html.boho body{font-variant-ligatures:none}
 
-html,body{background:#A62A78 url(img/petals.svg) center top/390px repeat-y!important}
+html,body{background:#A62A78 url(img/petals.svg) center top/390px repeat!important}
 header.top{padding:96px 16px 24px!important}.wordmark{color:#FFF6E6!important;font-style:italic!important;text-shadow:0 1px 10px #B3261E}header.top .caps{color:#FFF6E6!important;font-weight:500!important}header.top .menubtn{color:#FFF6E6!important;opacity:1}
 .wrap{gap:16px!important}.setbar{margin:0 -8px -16px!important;background:#DFE3CF;padding:16px 18px 8px!important}.wr-legend{margin:0 -8px!important;background:#DFE3CF;padding:4px 18px 16px!important;border:0!important}.sec,.daybar,.wr{background:#F6EDDF;padding:18px 18px 10px!important;margin:0 -8px;border:0!important;width:auto!important}.daybar{background:#D9B3CB;padding:8px 8px!important}
 .sec:nth-of-type(3n+1){background:#DFE3CF}.sec:nth-of-type(3n+2){background:#F6EDDF}.sec:nth-of-type(3n+3){background:#E4C7DA}
@@ -479,7 +479,7 @@ function weekStats(mon){
 }
 
 function setDay(d,fn){const x=clone(state.days[d]);x.checks=x.checks||{};fn(x);x.date=d;state.days[d]=x;lsSet('lol.days',state.days);queueSave('days',d,x,pendingDays)}
-const APP_VERSION='2026-12-29-1';
+const APP_VERSION='2026-12-29-2';
 async function checkForUpdate(){
   try{
     const r=await fetch('version.json?t='+Date.now(),{cache:'no-store'});if(!r.ok)return;
