@@ -488,7 +488,7 @@ function weekStats(mon){
 }
 
 function setDay(d,fn){const x=clone(state.days[d]);x.checks=x.checks||{};fn(x);x.date=d;state.days[d]=x;lsSet('lol.days',state.days);queueSave('days',d,x,pendingDays)}
-const APP_VERSION='2026-12-30-5';
+const APP_VERSION='2026-12-30-6';
 async function checkForUpdate(){
   try{
     const r=await fetch('version.json?t='+Date.now(),{cache:'no-store'});if(!r.ok)return;
@@ -722,7 +722,7 @@ function renderWeekHabit(){
   h+='<section class="sec"><div class="sec-h"><div><div class="sec-t">showing up</div><div class="caps sec-s">days you did each one</div></div></div>'+hdr+R.slice(0,4).filter(r=>r.k!=='clean eating').map(row).join('')+row(wrow)+'</section>';
   {const skr=[['am skincare','skinam'],['pm skincare','skinpm']].map(([k,key])=>({k,fn:d=>dayChecks(d)[key]?1:0,v:s.days.filter(d=>dayChecks(d)[key]).length}));
   h+='<section class="sec"><div class="sec-h"><div><div class="sec-t">skincare</div><div class="caps sec-s">days you did it</div></div></div>'+hdr+skr.map(row).join('')+'</section>';}
-  h+='<section class="sec"><div class="sec-h"><div><div class="sec-t">routines</div><div class="caps sec-s">% of habits checked</div></div></div>'+hdr+R.slice(4).map(row).join('')+'</section>';
+  h+='<section class="sec"><div class="sec-h"><div><div class="sec-t">routines</div><div class="caps sec-s">habits checked</div></div></div>'+hdr+R.slice(4).map(row).join('')+'</section>';
   return h;
 }
 function renderWeek(){return renderWeekHabit()}
@@ -802,7 +802,7 @@ function hairLast(d){const ks=Object.keys(state.days).filter(k=>k<d&&state.days[
 function renderBody(){
   const d=state.date,x=day(d);
   let h=dayBar(d);
-  h+='<section class="sec"><div class="sec-h"><div><div class="sec-t">body</div><div class="caps sec-s">today’s log</div></div></div><div class="group"><div class="group-h"><span class="lbl">weight</span><span class="sub">lbs</span></div><input id="weight" class="note wt" type="text" inputmode="decimal" autocomplete="off" aria-label="weight in pounds" placeholder="" value="'+(x.weight!=null?esc(x.weight):'')+'"></div><div class="group"><div class="group-h"><span class="lbl">cycle</span><span class="sub">where you are</span></div><div class="chips cyc-grid">'+CYCLE.map(c=>chip('cycle',c[0],c[1],x.cycle===c[0])).join('')+'</div></div><div class="group"><div class="group-h"><span class="lbl">hair</span><span class="sub">'+hairLast(d)+'</span></div><div class="chips">'+chip('hair','wash','wash day',!!(x.hair&&x.hair.wash))+chip('hair','purple','purple shampoo',!!(x.hair&&x.hair.purple))+'</div></div></section>';
+  h+='<section class="sec"><div class="sec-h"><div><div class="sec-t">body</div><div class="caps sec-s">'+(d===todayIso()?'today’s log':'log for this day')+'</div></div></div><div class="group"><div class="group-h"><span class="lbl">weight</span><span class="sub">lbs</span></div><input id="weight" class="note wt" type="text" inputmode="decimal" autocomplete="off" aria-label="weight in pounds" placeholder="" value="'+(x.weight!=null?esc(x.weight):'')+'"></div><div class="group"><div class="group-h"><span class="lbl">cycle</span><span class="sub">where you are</span></div><div class="chips cyc-grid">'+CYCLE.map(c=>chip('cycle',c[0],c[1],x.cycle===c[0])).join('')+'</div></div><div class="group"><div class="group-h"><span class="lbl">hair</span><span class="sub">'+hairLast(d)+'</span></div><div class="chips">'+chip('hair','wash','wash day',!!(x.hair&&x.hair.wash))+chip('hair','purple','purple shampoo',!!(x.hair&&x.hair.purple))+'</div></div></section>';
   const[y,m]=state.bmonth.split('-').map(Number),dim=new Date(y,m,0).getDate(),wd=monthDays(state.bmonth).filter(k=>day(k).weight!=null);
   const avgOf=ks=>ks.length?Math.round(ks.reduce((a,k)=>a+ +day(k).weight,0)/ks.length*10)/10:null;
   const pm=new Date(y,m-2,1),prev=monthDays(pm.getFullYear()+'-'+pad(pm.getMonth()+1)).filter(k=>day(k).weight!=null),pa=avgOf(prev);
@@ -992,7 +992,7 @@ document.addEventListener('click',e=>{
   else if(a==='pushoff'){pushOff();return}
   else if(a==='pushtest'){pushTest();return}
   else if(a==='mealprep'){const w=state.week,x=clone(state.weeks[w]);x.mealPrep=!x.mealPrep;state.weeks[w]=x;lsSet('lol.weeks',state.weeks);queueSave('weeks',w,x,pendingWeeks)}
-  else if(a==='tab'){state.rtEdit=false;state.rtRen=null;state.rtDel=null;state.rtCatOpen=null;state.tab=b.dataset.t;lsSet('lol.tab',state.tab);if(['today','food','body'].includes(state.tab))state.date=todayIso();if(state.tab==='week')state.week=mondayOf(todayIso());window.scrollTo(0,0)}
+  else if(a==='tab'){state.rtEdit=false;state.rtRen=null;state.rtDel=null;state.rtCatOpen=null;{const from=state.tab,to=b.dataset.t,pair=['today','body'];state.tab=to;lsSet('lol.tab',to);if(pair.includes(to)&&(from===to||!pair.includes(from)))state.date=todayIso();if(to==='body')state.bmonth=state.date.slice(0,7)}if(state.tab==='week')state.week=mondayOf(todayIso());window.scrollTo(0,0)}
   else if(a==='day'){const v=b.dataset.d;state.date=v==='today'?todayIso():add(state.date,+v);if(state.date>todayIso())state.date=todayIso()}
   else if(a==='week'){state.week=add(state.week,+b.dataset.d)}
   else if(a==='month'){const key=b.dataset.k||'month',[y,m]=state[key].split('-').map(Number),n=new Date(y,m-1+(+b.dataset.d),1);state[key]=n.getFullYear()+'-'+pad(n.getMonth()+1)}
