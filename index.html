@@ -386,7 +386,7 @@ html.boho .wr-legend{flex-direction:column;gap:8px}html.boho .wr-legend{align-it
 @font-face{font-family:'Pinyon';font-weight:400;font-display:swap;src:url(fonts/pinyon.woff2) format('woff2')}
 html,body{background-color:#E8C1B2!important}
 .topbar,html.boho .topbar{background:#56323F!important}
-header.top{height:calc(83px + env(safe-area-inset-top,0px));margin-top:calc(-22px - env(safe-area-inset-top,0px))!important;padding:0 16px!important;overflow:hidden;background:linear-gradient(180deg,rgba(58,28,30,.40),rgba(58,28,30,.52)),#8A6358 url(img/banner.jpg) 50% 100%/100% auto no-repeat!important}
+header.top{border-bottom:0!important;height:calc(108px + env(safe-area-inset-top,0px));margin-top:calc(-22px - env(safe-area-inset-top,0px))!important;padding:0 16px!important;overflow:hidden;background:linear-gradient(180deg,rgba(58,28,30,.40),rgba(58,28,30,.52)),#8A6358 url(img/banner.jpg) 50% 100%/100% auto no-repeat!important}
 header.top .menubtn{z-index:2;color:#FFF3DC!important;top:auto;bottom:42px;right:10px;opacity:1}
 .daybar,.weeknav{padding:2px 8px!important}
 .db-mid{flex:1;min-width:0;display:flex;align-items:center;justify-content:center;gap:10px;white-space:nowrap}
@@ -490,7 +490,7 @@ function weekStats(mon){
 }
 
 function setDay(d,fn){const x=clone(state.days[d]);x.checks=x.checks||{};fn(x);x.date=d;state.days[d]=x;lsSet('lol.days',state.days);queueSave('days',d,x,pendingDays)}
-const APP_VERSION='2026-12-30-7';
+const APP_VERSION='2026-12-30-8';
 async function checkForUpdate(){
   try{
     const r=await fetch('version.json?t='+Date.now(),{cache:'no-store'});if(!r.ok)return;
