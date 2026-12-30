@@ -8,7 +8,7 @@
 <meta name="mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
 <meta name="apple-mobile-web-app-title" content="Sola">
-<meta name="theme-color" content="#56323F">
+<meta name="theme-color" content="#E8C1B2">
 <link rel="apple-touch-icon" href="sola-peace-180.png">
 <link rel="icon" type="image/png" href="mesa-icon-192.png">
 <title>Sola</title>
@@ -295,7 +295,7 @@ html.boho .rt-day.now{color:var(--turq)}
 <style id="sola-base">
 :root,html.boho{--bg:#FFFAF1!important;--ink:#56323F!important;--muted:#6F5468!important;--soft:#A98DA0!important;--line:#DDCFCB!important;--wash:#F3E9DC!important;--accent:#9C5A2C!important;--leather:#56323F!important;--turq:#A9546C!important;--turq-l:#F3E9DC!important;--tan:#A9546C!important}
 html,body{background:#FFFAF1!important}
-.topbar,html.boho .topbar{background:#56323F!important}
+.topbar,html.boho .topbar{background:#E8C1B2!important}
 header.top{background:#A9546C!important;color:#56323F!important;border-bottom:1px solid #56323F!important}
 header.top .caps,header.top .qline{color:#9C5A2C!important}
 header.top .tagline{color:#56323F!important}
@@ -339,8 +339,7 @@ nav.tabs{background:#FFFAF1!important}
 .today-link{color:#56323F!important}
 .wr-elbl{flex:1;display:flex;align-items:baseline;text-align:left;min-width:0}
 .wr-en{flex:1;min-width:0}
-.wr-sub{font-size:11px;letter-spacing:.2em;text-transform:uppercase;color:#A9546C;margin:4px 0 8px}
-.wr-list+.wr-sub{margin-top:16px}
+.wr-at{flex-shrink:0;margin-left:12px;font-size:14px;color:var(--muted)}
 </style>
 <style id="sola-sun">
 @font-face{font-family:'Archivo Black';font-weight:400;font-display:swap;src:url(fonts/archivo-black.woff2) format('woff2')}
@@ -367,7 +366,7 @@ header.top{padding:106px 16px 36px!important}header.top .caps{font-size:12px!imp
 html.boho .sec-t{font-size:30px!important;letter-spacing:-.05em!important}.setbar .sec-t{font-size:25px!important}.wr-name{font-size:25px!important;letter-spacing:-.05em}
 .sec-h{border-bottom-width:2px!important}html.boho .lbl{font-weight:500}
 
-.topbar,html.boho .topbar{background:#56323F!important}
+.topbar,html.boho .topbar{background:#E8C1B2!important}
 html.boho nav.tabs .it{letter-spacing:.03em!important}
 .setbar{margin-bottom:0!important}.setbar:has(+.wr-legend){margin-bottom:-16px!important}
 .weeknav,.login{background:#F8E2D4;margin:0 -8px;padding:10px 12px}.login{background:#FFFAF1;padding:18px!important}
@@ -385,9 +384,13 @@ html.boho .wr-legend{flex-direction:column;gap:8px}.wr-lrow{display:flex;gap:18p
 <style id="sola-gold">
 @font-face{font-family:'Gloock';font-weight:400;font-display:swap;src:url(fonts/gloock.woff2) format('woff2')}
 html,body{background-color:#E8C1B2!important}
-.topbar,html.boho .topbar{background:#56323F!important}
+.topbar,html.boho .topbar{background:#E8C1B2!important}
 header.top{height:253px;justify-content:center;padding:98px 16px 14px!important}
 header.top .menubtn{color:#5E2F3F!important}
+.daybar,.weeknav{padding:2px 8px!important}
+.db-mid{flex:1;min-width:0;display:flex;align-items:center;justify-content:center;gap:10px;white-space:nowrap}
+.db-date,html.boho .weeknav .caps{font-family:'Figtree',sans-serif!important;font-weight:400;font-size:16px!important;letter-spacing:.01em!important;color:#56323F}
+.db-mid .today-link{margin:0;padding:6px 4px;line-height:1.2}
 html.boho header.top .wordmark{font-family:'Gloock',serif!important;color:#5E2F3F!important;font-size:54px!important;line-height:1!important;letter-spacing:-.02em!important;word-spacing:0!important;width:auto!important;padding:0!important;margin:0!important}
 </style></head>
 <body>
@@ -484,7 +487,7 @@ function weekStats(mon){
 }
 
 function setDay(d,fn){const x=clone(state.days[d]);x.checks=x.checks||{};fn(x);x.date=d;state.days[d]=x;lsSet('lol.days',state.days);queueSave('days',d,x,pendingDays)}
-const APP_VERSION='2026-12-30-1';
+const APP_VERSION='2026-12-30-2';
 async function checkForUpdate(){
   try{
     const r=await fetch('version.json?t='+Date.now(),{cache:'no-store'});if(!r.ok)return;
@@ -601,7 +604,7 @@ function freshCard(){
   return '<section class="about-box" style="text-align:center"><div class="sec-t">start fresh</div><p style="margin-top:8px">clear every check, workout, food note and hobby before '+nice(APP_START).split(', ')[1].toLowerCase()+'. your weigh-ins stay.</p><button class="chip" style="margin-top:14px;color:var(--bg);border-color:#C9BFB3'+(state.fresh==='confirm'?';background:var(--accent);border-color:var(--accent)':'')+'" data-act="fresh">'+(state.fresh==='confirm'?'tap again to clear for good':'clear old days')+'</button></section>';
 }
 function dayBar(d){const isToday=d===todayIso();
-  return '<div class="daybar"><button class="navbtn" data-act="day" data-d="-1" aria-label="previous day">‹</button><div style="text-align:center;flex:1"><div class="greet">'+longDate(d).toLowerCase()+'</div>'+(isToday?'':'<button class="today-link" data-act="day" data-d="today">back to today</button>')+'</div><button class="navbtn" data-act="day" data-d="1" aria-label="next day"'+(isToday?' disabled':'')+'>›</button></div>';}
+  return '<div class="daybar"><button class="navbtn" data-act="day" data-d="-1" aria-label="previous day">‹</button><div class="db-mid"><span class="db-date">'+longDate(d).toLowerCase()+'</span>'+(isToday?'':'<button class="today-link" data-act="day" data-d="today" aria-label="back to today">today</button>')+'</div><button class="navbtn" data-act="day" data-d="1" aria-label="next day"'+(isToday?' disabled':'')+'>›</button></div>';}
 const WATER_GOAL=3,TUMBLER=40;
 function fmtW(n){return (Math.round(n*2)/2).toString()}
 function tumbler(f){const h=Math.round(56*Math.max(0,Math.min(1,f)));return '<svg class="tum" viewBox="0 0 34 70" aria-hidden="true"><defs><clipPath id="tc"><path d="M5 10 L29 10 L26 66 Q26 68 24 68 L10 68 Q8 68 8 66 Z"/></clipPath></defs><rect x="0" y="'+(68-h)+'" width="34" height="'+h+'" class="tum-fill" clip-path="url(#tc)"/><path d="M5 10 L29 10 L26 66 Q26 68 24 68 L10 68 Q8 68 8 66 Z" class="tum-line"/><rect x="7" y="4" width="20" height="6" rx="2" class="tum-line"/><path d="M21 4 L24 -2" class="tum-line"/></svg>'}
@@ -948,7 +951,7 @@ function renderRoutine(){
   h+='<div class="wr">';
   RT_ORDER.forEach(d=>{const L=r[d]||[];
     h+='<div class="wr-day'+(d===td?' wr-today':'')+'"><div class="wr-h"><span class="wr-name">'+FULLDOW[d].toLowerCase()+'</span>'+(d===td?'<span class="caps">today</span>':'')+'</div>';
-    if(!ed){const li=(x,tm)=>'<li>'+(tm?'<span class="wr-time">'+rtFmt(rtTime(x))+'</span>':'')+'<span class="wr-star" style="color:'+rtCatColor(rtCat(x))+'">✶</span>'+esc(x.n)+'</li>';const S=L.filter(x=>rtTime(x)).sort((a,b)=>rtTime(a).localeCompare(rtTime(b))),F=L.filter(x=>!rtTime(x));if(!L.length)h+='<div class="sub">nothing yet</div>';if(S.length)h+='<ul class="wr-list">'+S.map(x=>li(x,1)).join('')+'</ul>';if(F.length)h+='<div class="wr-sub">sometime today</div><ul class="wr-list">'+F.map(x=>li(x,0)).join('')+'</ul>';}
+    if(!ed)h+=L.length?'<ul class="wr-list">'+L.map(x=>'<li><span class="wr-star" style="color:'+rtCatColor(rtCat(x))+'">✶</span><span class="wr-en">'+esc(x.n)+'</span>'+(rtTime(x)?'<span class="wr-at">'+rtFmt(rtTime(x))+'</span>':'')+'</li>').join('')+'</ul>':'<div class="sub">nothing yet</div>';
     else{
       h+=L.map((x,i)=>state.rtRen===x.id?'<form class="row ren rt-form" id="rtren-form" data-d="'+d+'" data-id="'+x.id+'"><input id="rtren-t" type="time" class="pill-in wr-tin" value="'+rtTime(x)+'" aria-label="time"><input id="rtren-in" class="pill-in" value="'+esc(x.n)+'" autocomplete="off" aria-label="rename"><button type="submit" class="chip on">save</button></form>'
         :'<div class="row wr-row"><button class="wr-dot" data-act="rtcat" data-id="'+x.id+'" aria-label="category: '+rtCat(x)+'" style="color:'+rtCatColor(rtCat(x))+'">✶</button><button class="lbl wr-elbl" data-act="rtren" data-id="'+x.id+'">'+(rtTime(x)?'<span class="wr-time">'+rtFmt(rtTime(x))+'</span>':'<span class="wr-time wr-notime">+ time</span>')+'<span class="wr-en">'+esc(x.n)+'</span></button><button class="mini" data-act="rtmv" data-d="'+d+'" data-i="'+i+'" data-m="-1" aria-label="move up"'+(i===0?' disabled':'')+'>↑</button><button class="mini" data-act="rtmv" data-d="'+d+'" data-i="'+i+'" data-m="1" aria-label="move down"'+(i===L.length-1?' disabled':'')+'>↓</button><button class="mini'+(state.rtDel===x.id?' del-on':'')+'" data-act="rtdel" data-d="'+d+'" data-id="'+x.id+'">'+(state.rtDel===x.id?'tap to delete':'✕')+'</button></div>'+(state.rtCatOpen===x.id?'<div class="wr-pick">'+RT_CATS.map(c=>'<button class="chip'+(rtCat(x)===c[0]?' on':'')+'" data-act="rtsetcat" data-d="'+d+'" data-id="'+x.id+'" data-c="'+c[0]+'"><i style="color:'+c[1]+';font-style:normal">✶</i> '+c[0]+'</button>').join('')+'</div>':'')).join('');
